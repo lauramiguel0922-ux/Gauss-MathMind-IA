@@ -1,143 +1,1918 @@
+Aqui está a Nova Geração do JurisFoco (v2.0) — uma evolução completa do código,
+com arquitetura mais rápida, modo escuro opcional, Caderno de Erros Automático,
+Flashcards Jurídicos do Tripé, Estatísticas por Pilar (Doutrina / Jurisprudência
+/ Lei Seca) e Ofensiva de Estudos (Streak).
+
+O que mudou nesta Nova Geração (v2.0):
+
+1.  Caderno de Erros Automático: Errou uma questão no treino ou simulado? Ela
+    vai direto para o seu Caderno de Erros. Você pode gerar um Simulado só das
+    questões que errou — e, ao acertá-las, elas são marcadas como dominadas
+    automaticamente!
+2.  Módulo de Flashcards Jurídicos (16 cards prontos + criador próprio): Cartões
+    interativos de virar (Frente/Verso) cobrindo artigos-chave, súmulas e
+    conceitos doutrinários das 16 matérias (incluindo Direito Previdenciário e
+    Informativos).
+3.  Análise por Pilar do Tripé: Além da taxa de acerto por matéria, agora você
+    vê seu percentual separado em 📖 Doutrina, ⚖️ Jurisprudência e 📜 Legislação
+    Vigente.
+4.  Ofensiva Diária (Streak) & Tempo Estudado: Controla quantos dias seguidos
+    você estudou e soma os minutos focados no Timer e nos Simulados.
+5.  Modo Claro / Modo Escuro (🌙 / ☀️): Conforto visual para estudar à noite sem
+    cansar a vista.
+6.  Migração Automática de Dados: Se você já salvou tarefas ou questões na
+    versão anterior, a v2.0 importa tudo automaticamente sem apagar nada.
+
+Código Completo — JurisFoco v2.0 (index.html)
+
+Copie todo o código abaixo e salve no seu arquivo index.html:
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>Gauss∑ AI - Asistente de Matemáticas Avanzadas</title>
-  <meta name="description" content="Gauss∑ AI - Captura, procesa y domina tus apuntes de matemáticas avanzadas con inteligencia artificial">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>JurisFoco 2.0 — Plataforma de Estudos Jurídicos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50%25' y='56%25' font-size='56' text-anchor='middle' dominant-baseline='middle'%3E⚖️%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0m-4xv4Ue6UicBhhgScHmrGGMLw2R2Z6cTcmzV8J03s2v92e7nQW6V9SROpDmk" crossorigin="anonymous">
-  <link rel="stylesheet" href="/mobile-optimizations.css">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          screens: {
-            'xs': '320px',
-          },
-          keyframes: {
-            'fade-in': {
-              '0%': { opacity: '0', transform: 'translateY(10px)' },
-              '100%': { opacity: '1', transform: 'translateY(0)' },
-            },
-            'pulse': {
-              '0%, 100%': { opacity: 1 },
-              '50%': { opacity: 0.7 },
-            }
-          },
-          animation: {
-            'fade-in': 'fade-in 0.5s ease-out forwards',
-            'pulse': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-        },
-      },
-    }
-  </script>
   <style>
-    /* Fijar la aplicación en móvil */
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      position: fixed;
-      width: 100%;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    #root {
-      height: 100vh;
-      height: 100dvh; /* Dynamic viewport height for mobile */
-      overflow: hidden;
-      position: relative;
-    }
-    
-    /* Prevenir zoom en inputs en iOS */
-    input, textarea, select {
-      font-size: 16px !important;
-    }
-    
-    /* Prevenir scroll horizontal */
-    * {
-      max-width: 100%;
-      box-sizing: border-box;
-    }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap');
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; transition: background-color .2s, color .2s; }
+    .font-serif-law { font-family: 'Playfair Display', serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    
-    /* Manejar barras de navegación móviles */
-    @supports (padding: max(0px)) {
-      .safe-area-bottom {
-        padding-bottom: max(1rem, env(safe-area-inset-bottom));
-      }
-      
-      .safe-area-top {
-        padding-top: max(1rem, env(safe-area-inset-top));
-      }
-      
-      .safe-area-left {
-        padding-left: max(1rem, env(safe-area-inset-left));
-      }
-      
-      .safe-area-right {
-        padding-right: max(1rem, env(safe-area-inset-right));
-      }
-    }
+    /* Flashcard 3D Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.4,2,.6,1); }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
-    /* Ajustes específicos para iPhone */
-    @media screen and (max-width: 430px) {
-      .container {
-        padding-bottom: 80px; /* Espacio extra para la barra de navegación */
-      }
-      
-      /* Asegurar que el contenido principal no se corte */
-      main {
-        padding-bottom: 20px;
-      }
-      
-      /* Footer siempre visible */
-      footer {
-        position: relative;
-        z-index: 10;
-        background: linear-gradient(to bottom, transparent, rgba(15, 23, 42, 0.8));
-        padding-bottom: 20px;
-      }
+    /* Tema Escuro Consistente */
+    html.dark body { background-color: #020617; color: #e2e8f0; }
+    html.dark .surface { background-color: #0f172a !important; border-color: #1e293b !important; color: #f1f5f9 !important; }
+    html.dark .surface-soft { background-color: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    html.dark .txt-main { color: #f8fafc !important; }
+    html.dark .txt-sub { color: #94a3b8 !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
     }
-
-    /* Ajustes para navegadores con barras de navegación */
-    @media screen and (max-height: 700px) {
-      .container {
-        padding-bottom: 60px;
-      }
-      
-      header {
-        margin-bottom: 1rem !important;
-      }
-      
-      nav {
-        margin-bottom: 1rem !important;
-      }
-    }
+    html.dark #mobile-nav { background-color: #0f172a !important; border-color: #1e293b !important; }
   </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.1.1/",
-    "react": "https://esm.sh/react@^19.1.1",
-    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.12.0"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans">
-  <div id="root"></div>
-  <!-- KaTeX -->
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7XtG4B6d/bS2UcHkC2I9x4wMVRUp7Y2bCFJ5B/p/rZ2d2k2VqGmnamz3_g2fF/y3" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-4wWlVMBKBAxLDBEDIMYEuIkO9R0vjS41kEupQ8B2k1q2aDbV2Bf1O2B2vM3l2G/d" crossorigin="anonymous"></script>
-  
-  <script type="module" src="/index.tsx"></script>
+<body class="bg-slate-50 text-slate-800 pb-24 md:pb-8">
+
+  <!-- Toast de Notificação Interna -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+    
+    <!-- Sidebar Desktop -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 text-white shadow-xl border-r border-slate-800">
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold text-xl shadow">⚖️</div>
+          <div>
+            <h1 class="font-serif-law text-xl tracking-wide text-white">JurisFoco</h1>
+            <p class="text-[11px] text-amber-400 font-semibold">v2.0 • Nova Geração</p>
+          </div>
+        </div>
+        <button onclick="toggleDarkMode()" title="Alternar Tema" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm" id="theme-btn-desktop">🌙</button>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+        <button onclick="switchTab('hoje')" data-tab="hoje" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-amber-500 text-slate-900">
+          <span>📌</span> Hoje & Foco
+        </button>
+        <button onclick="switchTab('cronograma')" data-tab="cronograma" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800">
+          <span>📅</span> Cronograma Semanal
+        </button>
+        <button onclick="switchTab('questoes')" data-tab="questoes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800">
+          <span>🎯</span> Questões & Simulados
+        </button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800">
+          <span>🃏</span> Flashcards Jurídicos
+        </button>
+        <button onclick="switchTab('materias')" data-tab="materias" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800">
+          <span>📚</span> Matérias (16)
+        </button>
+        <button onclick="switchTab('lembretes')" data-tab="lembretes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800">
+          <span>🔔</span> Alertas & Backup
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Ofensiva:</span>
+          <span class="font-bold text-amber-400" id="sidebar-streak">🔥 0 dias</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Caderno de Erros:</span>
+          <span class="font-bold text-rose-400" id="sidebar-mistakes">0 pendentes</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Header Mobile -->
+    <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">⚖️</span>
+        <div>
+          <h1 class="font-serif-law text-lg leading-tight">JurisFoco <span class="text-[10px] text-amber-400 font-sans">2.0</span></h1>
+          <p class="text-[11px] text-slate-300" id="mobile-streak-label">🔥 0 dias seguidos</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDarkMode()" id="theme-btn-mobile" class="text-sm bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">🌙</button>
+        <button onclick="switchTab('lembretes')" class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-amber-400 font-medium">
+          🔔 Alertas
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8 max-w-6xl mx-auto w-full">
+
+      <!-- ABA 1: HOJE & FOCO -->
+      <section id="tab-hoje" class="tab-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold txt-main text-slate-900">Painel de Estudos</h2>
+            <p class="text-sm txt-sub text-slate-500" id="today-date-label">Carregando data...</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('questoes'); switchQuestoesSubtab('praticar');" class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-slate-900 text-sm font-bold rounded-xl hover:bg-amber-400 transition shadow-sm">
+              🎯 Simulado / Questões
+            </button>
+            <button onclick="openModal('modal-question')" class="surface inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition">
+              + Lançar Externas
+            </button>
+          </div>
+        </div>
+
+        <!-- Cards de Resumo -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold txt-sub text-slate-500 uppercase">Questões Feitas</p>
+            <p class="text-2xl font-extrabold txt-main text-slate-900 mt-1" id="stat-total-q">0</p>
+            <p class="text-xs text-emerald-500 font-medium mt-1" id="stat-accuracy">0% de acerto</p>
+          </div>
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold txt-sub text-slate-500 uppercase">Ofensiva & Foco</p>
+            <p class="text-2xl font-extrabold txt-main text-slate-900 mt-1" id="stat-streak">🔥 0d</p>
+            <p class="text-xs text-amber-500 font-medium mt-1" id="stat-minutes">0 min focados</p>
+          </div>
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold txt-sub text-slate-500 uppercase">Metas de Hoje</p>
+            <p class="text-2xl font-extrabold txt-main text-slate-900 mt-1" id="stat-today-tasks">0/0</p>
+            <p class="text-xs txt-sub text-slate-500 mt-1" id="stat-simulados">0 simulados</p>
+          </div>
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-rose-400 transition" onclick="switchTab('questoes'); switchQuestoesSubtab('erros');">
+            <p class="text-[11px] font-semibold txt-sub text-slate-500 uppercase">Caderno de Erros</p>
+            <p class="text-2xl font-extrabold text-rose-500 mt-1" id="stat-mistakes">0</p>
+            <p class="text-xs text-rose-500 font-medium mt-1">Revisar agora →</p>
+          </div>
+        </div>
+
+        <!-- Grid Principal: Metas de Hoje + Pomodoro -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg txt-main text-slate-900">📌 Foco de Hoje (<span id="today-day-name"></span>)</h3>
+              <button onclick="switchTab('cronograma')" class="text-xs font-semibold text-amber-500 hover:underline">Ver semana toda →</button>
+            </div>
+            <div id="today-tasks-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Timer Pomodoro Jurídico -->
+          <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">⏱️ Timer de Foco</span>
+                <select id="timer-mode" onchange="changeTimerMode()" class="bg-slate-800 text-xs rounded-lg px-2 py-1 border border-slate-700 text-slate-200">
+                  <option value="50">Bloco 50 min</option>
+                  <option value="25">Pomodoro 25 min</option>
+                  <option value="15">Lei Seca 15 min</option>
+                  <option value="120">Simulado 2h</option>
+                </select>
+              </div>
+              <div class="my-8 text-center">
+                <div id="timer-display" class="text-5xl font-extrabold tracking-tight font-mono text-white">50:00</div>
+                <p id="timer-status" class="text-xs text-slate-400 mt-2">Pronto para iniciar seus estudos</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="startTimer()" class="col-span-1 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition">Iniciar</button>
+              <button onclick="pauseTimer()" class="col-span-1 bg-slate-800 hover:bg-slate-700 text-white font-medium py-2.5 rounded-xl text-sm transition">Pausar</button>
+              <button onclick="resetTimer()" class="col-span-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 rounded-xl text-sm transition">Zerar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: CRONOGRAMA SEMANAL -->
+      <section id="tab-cronograma" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold txt-main text-slate-900">📅 Cronograma Semanal</h2>
+            <p class="text-sm txt-sub text-slate-500">Organize questões, simulados e faculdade com o tripé jurídico.</p>
+          </div>
+          <button onclick="openModal('modal-task')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition">
+            + Nova Tarefa no Cronograma
+          </button>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2" id="week-day-tabs"></div>
+
+        <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg txt-main text-slate-900" id="selected-day-title">Segunda-feira</h3>
+            <span class="text-xs txt-sub text-slate-500" id="selected-day-count">0 tarefas</span>
+          </div>
+          <div id="schedule-day-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: QUESTÕES, SIMULADOS & CADERNO DE ERROS -->
+      <section id="tab-questoes" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold txt-main text-slate-900">🎯 Questões, Simulados & Erros</h2>
+            <p class="text-sm txt-sub text-slate-500">Resolva baterias comentadas, revise seus erros e acompanhe o tripé.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openModal('modal-add-bank')" class="surface px-3.5 py-2 bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-50 transition">
+              + Criar Questão
+            </button>
+            <button onclick="openModal('modal-question')" class="px-3.5 py-2 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-800 transition">
+              + Lançar Externas
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-abas -->
+        <div class="surface-soft flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-xl w-fit">
+          <button onclick="switchQuestoesSubtab('praticar')" id="subtab-btn-praticar" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition">
+            🎯 Resolver Agora
+          </button>
+          <button onclick="switchQuestoesSubtab('erros')" id="subtab-btn-erros" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            🩹 Caderno de Erros (<span id="erros-tab-count">0</span>)
+          </button>
+          <button onclick="switchQuestoesSubtab('desempenho')" id="subtab-btn-desempenho" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            📊 Desempenho & Tripé
+          </button>
+        </div>
+
+        <!-- SUB-ABA 3A: GERADOR E PLAYER -->
+        <div id="subtab-praticar" class="space-y-6">
+          <div id="quiz-setup-card" class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-lg txt-main text-slate-900">Montar Bateria de Questões ou Simulado</h3>
+              <p class="text-xs txt-sub text-slate-500 mt-0.5">Erros vão automaticamente para o Caderno de Erros e seus acertos atualizam sua ofensiva e estatísticas.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Modo de Estudo</label>
+                <select id="quiz-mode" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option value="treino">Treino Livre (Gabarito na hora)</option>
+                  <option value="simulado">Simulado Cronometrado (Nota final)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Matéria</label>
+                <select id="quiz-subject" onchange="updateAvailableCount()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Enfoque (Tripé)</label>
+                <select id="quiz-pillar" onchange="updateAvailableCount()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option value="ALL">Todos (Doutrina + Juris + Lei)</option>
+                  <option value="Doutrina">📖 Doutrina</option>
+                  <option value="Jurisprudência">⚖️ Jurisprudência</option>
+                  <option value="Legislação Vigente">📜 Legislação Vigente</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Quantidade</label>
+                <select id="quiz-qty" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option value="5">5 questões</option>
+                  <option value="10">10 questões</option>
+                  <option value="16" selected>16 questões (1 por matéria)</option>
+                  <option value="999">Todas disponíveis</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <p class="text-xs txt-sub text-slate-500" id="quiz-available-info">Carregando banco de questões...</p>
+              <button onclick="startQuizSession(false)" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl text-sm transition shadow-sm">
+                🚀 Iniciar Bateria / Simulado
+              </button>
+            </div>
+          </div>
+
+          <!-- Player Ativo -->
+          <div id="quiz-runner-card" class="hidden surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-2">
+                <span id="quiz-progress-badge" class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg">Questão 1/10</span>
+                <span id="quiz-mode-badge" class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-lg">Treino</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="quiz-timer-badge" class="font-mono text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg">⏱️ 00:00</span>
+                <button onclick="abortQuiz()" class="text-xs text-slate-400 hover:text-red-500 font-medium">Sair</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-run-subject" class="text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">Matéria</span>
+              <span id="q-run-pillar" class="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">Pilar</span>
+              <span id="q-run-source" class="text-xs txt-sub text-slate-500"></span>
+            </div>
+
+            <p id="q-run-statement" class="text-base md:text-lg font-medium txt-main text-slate-900 leading-relaxed"></p>
+
+            <div id="q-run-options" class="space-y-2.5"></div>
+
+            <div id="q-run-explanation" class="hidden surface-soft p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-700" id="q-run-feedback-title">Gabarito Comentado</p>
+              <p class="text-sm txt-main text-slate-700 leading-relaxed" id="q-run-explanation-text"></p>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <button onclick="prevQuizQuestion()" id="btn-prev-q" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">← Anterior</button>
+              <div class="flex gap-2">
+                <button onclick="nextQuizQuestion()" id="btn-next-q" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition">Próxima →</button>
+                <button onclick="finishQuizSession()" id="btn-finish-q" class="hidden px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl transition">Finalizar & Salvar ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultado Final & Revisão -->
+          <div id="quiz-result-card" class="hidden space-y-5">
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-amber-400 font-bold">Resultado da Bateria</p>
+                <h3 class="text-2xl font-bold mt-1" id="result-score-title">0 de 0 acertos (0%)</h3>
+                <p class="text-xs text-slate-300 mt-1" id="result-score-sub">Desempenho salvo automaticamente!</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="resetQuizUI()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl text-sm transition">Novo Simulado</button>
+                <button onclick="switchQuestoesSubtab('erros')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl text-sm transition">Caderno de Erros</button>
+              </div>
+            </div>
+
+            <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <h4 class="font-bold text-base txt-main text-slate-900">📋 Revisão Completa e Gabarito Comentado</h4>
+              <div id="result-review-list" class="space-y-4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 3B: CADERNO DE ERROS -->
+        <div id="subtab-erros" class="hidden space-y-5">
+          <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-lg txt-main text-slate-900">🩹 Caderno de Erros Automático</h3>
+              <p class="text-xs txt-sub text-slate-500">Toda questão errada vem para cá. Ao acertá-la em um treino de erros, ela é marcada como dominada!</p>
+            </div>
+            <button onclick="startQuizSession(true)" id="btn-train-mistakes" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-sm transition shrink-0">
+              🎯 Treinar Meus Erros
+            </button>
+          </div>
+          <div id="mistakes-list" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-ABA 3C: DESEMPENHO & TRIPÉ -->
+        <div id="subtab-desempenho" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="pillar-stats-cards"></div>
+
+          <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-base txt-main text-slate-900 mb-4">📊 Taxa de Acerto por Matéria</h3>
+            <div id="subject-stats-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-base txt-main text-slate-900 mb-4">🕒 Histórico de Questões e Simulados</h3>
+            <div id="question-history-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: FLASHCARDS JURÍDICOS -->
+      <section id="tab-flashcards" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold txt-main text-slate-900">🃏 Flashcards Jurídicos (Tripé)</h2>
+            <p class="text-sm txt-sub text-slate-500">Memorização ativa de artigos vigentes, súmulas e conceitos doutrinários.</p>
+          </div>
+          <button onclick="openModal('modal-flashcard')" class="px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition">
+            + Criar Flashcard
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="fc-filter-subject" onchange="resetFlashcardDeck()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <span class="text-xs txt-sub text-slate-500" id="fc-counter">Card 1 de 16</span>
+        </div>
+
+        <!-- Flashcard Interativo -->
+        <div class="max-w-2xl mx-auto perspective-1000">
+          <div id="flashcard-inner" onclick="flipFlashcard()" class="relative w-full min-h-[270px] cursor-pointer preserve-3d">
+            <!-- Frente -->
+            <div class="surface absolute inset-0 bg-white border-2 border-slate-200 rounded-3xl shadow-lg p-6 md:p-8 flex flex-col justify-between backface-hidden">
+              <div class="flex items-center justify-between">
+                <span id="fc-front-subject" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900">Matéria</span>
+                <span id="fc-front-pillar" class="text-xs font-semibold text-slate-500">Pilar</span>
+              </div>
+              <div class="my-auto text-center py-4">
+                <p id="fc-front-text" class="text-lg md:text-xl font-bold txt-main text-slate-900 leading-relaxed"></p>
+              </div>
+              <p class="text-center text-xs text-amber-600 font-semibold">👆 Toque no card para ver a resposta</p>
+            </div>
+            <!-- Verso -->
+            <div class="absolute inset-0 bg-slate-900 text-white border-2 border-amber-500 rounded-3xl shadow-xl p-6 md:p-8 flex flex-col justify-between backface-hidden rotate-y-180">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Resposta / Fundamento</span>
+                <span id="fc-back-subject" class="text-xs text-slate-400"></span>
+              </div>
+              <div class="my-auto py-3">
+                <p id="fc-back-text" class="text-sm md:text-base text-slate-100 leading-relaxed"></p>
+              </div>
+              <p class="text-center text-xs text-slate-400">👆 Toque para voltar</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="surface flex-1 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold hover:bg-slate-50">← Anterior</button>
+          <button onclick="shuffleFlashcards()" class="surface px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold hover:bg-slate-50">🔀 Embaralhar</button>
+          <button onclick="nextFlashcard()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-xl text-sm font-bold">Próximo →</button>
+        </div>
+      </section>
+
+      <!-- ABA 5: MATÉRIAS & TRIPÉ -->
+      <section id="tab-materias" class="tab-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold txt-main text-slate-900">📚 As 16 Matérias & Tripé Jurídico</h2>
+          <p class="text-sm txt-sub text-slate-500">Acompanhe o equilíbrio entre Doutrina, Jurisprudência e Legislação Vigente.</p>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm">
+            <span class="font-bold text-amber-400">Fontes Oficiais:</span>
+            <span class="text-slate-300 ml-1">Consulte a legislação vigente e os informativos atualizados.</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <a href="https://www4.planalto.gov.br/legislacao" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">📜 Planalto (Lei Seca)</a>
+            <a href="https://portal.stf.jus.br/informacoes/informativos.asp" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">⚖️ Informativos STF</a>
+            <a href="https://processo.stj.jus.br/jurisprudencia/externo/informativo/" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">⚖️ Informativos STJ</a>
+          </div>
+        </div>
+
+        <div id="subjects-hub-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ABA 6: NOTIFICAÇÕES & BACKUP -->
+      <section id="tab-lembretes" class="tab-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold txt-main text-slate-900">🔔 Notificações, Lembretes & Dados</h2>
+          <p class="text-sm txt-sub text-slate-500">Configure alarmes de estudo e faça backup completo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h3 class="font-bold text-lg txt-main text-slate-900">Status das Notificações</h3>
+            <p class="text-sm txt-sub text-slate-600" id="notif-status-text">Verificando permissão do navegador...</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="requestNotificationPermission()" class="px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800">
+                Permitir Notificações
+              </button>
+              <button onclick="testNotification()" class="px-4 py-2 bg-amber-500 text-slate-900 text-sm font-bold rounded-xl hover:bg-amber-400">
+                Testar Alerta Agora
+              </button>
+            </div>
+          </div>
+
+          <div class="surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h3 class="font-bold text-lg txt-main text-slate-900">⏰ Lembretes Diários Fixos</h3>
+            <form onsubmit="addCustomReminder(event)" class="flex gap-2">
+              <input type="time" id="rem-time" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+              <input type="text" id="rem-text" placeholder="Ex: Ler Informativo STF/STJ" required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+              <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">+</button>
+            </form>
+            <div id="custom-reminders-list" class="space-y-2"></div>
+          </div>
+
+          <div class="md:col-span-2 surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base txt-main text-slate-900">💾 Backup & Restauração</h3>
+              <p class="text-xs txt-sub text-slate-500">Salva cronograma, histórico, questões próprias, flashcards e caderno de erros.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportData()" class="surface-soft px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium rounded-xl">Exportar (.json)</button>
+              <label class="surface-soft px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium rounded-xl cursor-pointer">
+                Importar (.json)
+                <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+              </label>
+              <button onclick="resetToDefault()" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium rounded-xl">Restaurar Padrão</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Navegação Inferior Mobile -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 shadow-lg" id="mobile-nav">
+    <button onclick="switchTab('hoje')" data-tab="hoje" class="mob-btn flex flex-col items-center text-[11px] font-semibold text-amber-500">
+      <span class="text-lg">📌</span>Hoje
+    </button>
+    <button onclick="switchTab('cronograma')" data-tab="cronograma" class="mob-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+      <span class="text-lg">📅</span>Semana
+    </button>
+    <button onclick="switchTab('questoes')" data-tab="questoes" class="mob-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+      <span class="text-lg">🎯</span>Simulados
+    </button>
+    <button onclick="switchTab('flashcards')" data-tab="flashcards" class="mob-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+      <span class="text-lg">🃏</span>Cards
+    </button>
+    <button onclick="switchTab('materias')" data-tab="materias" class="mob-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+      <span class="text-lg">📚</span>Matérias
+    </button>
+  </nav>
+
+  <!-- MODAL: NOVA TAREFA NO CRONOGRAMA -->
+  <div id="modal-task" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4">
+    <div class="surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg txt-main text-slate-900">Agendar Estudo / Simulado</h3>
+        <button onclick="closeModal('modal-task')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveNewTask(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Dia da Semana</label>
+            <select id="task-day" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Horário (Lembrete)</label>
+            <input type="time" id="task-time" value="19:00" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Matéria</label>
+          <select id="task-subject" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Modalidade</label>
+            <select id="task-type" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="Questões">Questões</option>
+              <option value="Simulado">Simulado</option>
+              <option value="Faculdade / Aula">Faculdade / Aula</option>
+              <option value="Revisão">Revisão</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Meta (ex: 30 questões)</label>
+            <input type="text" id="task-goal" placeholder="Ex: 30 questões" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Tripé de Foco:</label>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="task-doutrina" checked class="accent-amber-500"> 📖 Doutrina</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="task-juris" checked class="accent-amber-500"> ⚖️ Jurisprudência</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="task-lei" checked class="accent-amber-500"> 📜 Lei Seca</label>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition mt-2">Salvar no Cronograma</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LANÇAR QUESTÕES EXTERNAS -->
+  <div id="modal-question" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4">
+    <div class="surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg txt-main text-slate-900">Lançar Questões Externas</h3>
+        <button onclick="closeModal('modal-question')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveQuestionLog(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Matéria</label>
+          <select id="q-subject" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Tipo</label>
+            <select id="q-type" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-sm">
+              <option value="Questões">Questões</option>
+              <option value="Simulado">Simulado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Resolvidas</label>
+            <input type="number" id="q-total" min="1" value="20" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Acertos</label>
+            <input type="number" id="q-correct" min="0" value="15" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1.5">Estudo apoiado em:</label>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="q-doutrina" class="accent-amber-500"> 📖 Doutrina</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="q-juris" checked class="accent-amber-500"> ⚖️ Jurisprudência</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="q-lei" checked class="accent-amber-500"> 📜 Lei Seca</label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Anotação / Artigo / Súmula</label>
+          <input type="text" id="q-notes" placeholder="Ex: Súmula 473 STF, Lei 8.213/91" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition mt-2">Registrar Desempenho</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR QUESTÃO NO BANCO -->
+  <div id="modal-add-bank" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="surface bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg txt-main text-slate-900">+ Criar Questão no Banco</h3>
+        <button onclick="closeModal('modal-add-bank')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveCustomBankQuestion(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Matéria</label>
+            <select id="bank-subject" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Enfoque (Tripé)</label>
+            <select id="bank-pillar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="Legislação Vigente">📜 Legislação Vigente</option>
+              <option value="Jurisprudência">⚖️ Jurisprudência</option>
+              <option value="Doutrina">📖 Doutrina</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Enunciado da Questão</label>
+          <textarea id="bank-statement" rows="3" required placeholder="Digite a questão..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <input type="text" id="bank-opt-0" required placeholder="Alternativa A" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="text" id="bank-opt-1" required placeholder="Alternativa B" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="text" id="bank-opt-2" required placeholder="Alternativa C" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="text" id="bank-opt-3" required placeholder="Alternativa D" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Gabarito Correto</label>
+            <select id="bank-correct" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="0">Alternativa A</option>
+              <option value="1">Alternativa B</option>
+              <option value="2">Alternativa C</option>
+              <option value="3">Alternativa D</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Fonte (opcional)</label>
+            <input type="text" id="bank-source" placeholder="Ex: Faculdade / Banca" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Comentário / Fundamento Legal</label>
+          <textarea id="bank-explanation" rows="2" required placeholder="Explique o gabarito (artigo, súmula ou doutrina)..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition">Adicionar ao Banco</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR FLASHCARD -->
+  <div id="modal-flashcard" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4">
+    <div class="surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg txt-main text-slate-900">+ Criar Flashcard Jurídico</h3>
+        <button onclick="closeModal('modal-flashcard')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveCustomFlashcard(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Matéria</label>
+            <select id="fc-new-subject" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Pilar</label>
+            <select id="fc-new-pillar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="Legislação Vigente">📜 Lei Seca</option>
+              <option value="Jurisprudência">⚖️ Jurisprudência</option>
+              <option value="Doutrina">📖 Doutrina</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Frente (Pergunta / Conceito)</label>
+          <textarea id="fc-new-front" rows="2" required placeholder="Ex: Qual o prazo da decadência do CDC?" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold txt-sub text-slate-600 mb-1">Verso (Resposta / Artigo / Súmula)</label>
+          <textarea id="fc-new-back" rows="3" required placeholder="Ex: 30 dias (não duráveis) e 90 dias (duráveis) — Art. 26 CDC." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition">Salvar Flashcard</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. MATÉRIAS, QUESTÕES E FLASHCARDS
+    // ==========================================
+    const SUBJECTS = [
+      "Direito Civil",
+      "Processo Civil",
+      "Direito Constitucional",
+      "Direito Penal",
+      "Processo Penal",
+      "Direito Administrativo",
+      "Direito do Consumidor",
+      "Direito Empresarial",
+      "Direito Eleitoral",
+      "Direitos Humanos",
+      "Filosofia do Direito",
+      "Direito do Trabalho",
+      "Processo do Trabalho",
+      "Direito Previdenciário",
+      "Informativos dos Tribunais Superiores",
+      "Língua Portuguesa Brasileira"
+    ];
+
+    const BUILT_IN_QUESTIONS = [
+      { id: "dc1", subject: "Direito Civil", pillar: "Legislação Vigente", source: "Código Civil (Art. 927)", statement: "Quanto à responsabilidade civil objetiva prevista no parágrafo único do art. 927 do Código Civil, haverá obrigação de reparar o dano, independentemente de culpa:", options: ["Somente quando o agente praticar ato ilícito doloso contra o patrimônio alheio.", "Nos casos especificados em lei, ou quando a atividade normalmente desenvolvida pelo autor do dano implicar, por sua natureza, risco para os direitos de outrem.", "Apenas nas relações de consumo envolvendo fornecimento de produtos defeituosos.", "Exclusivamente quando o causador do dano for pessoa jurídica de direito público."], correct: 1, explanation: "Art. 927, parágrafo único, do Código Civil: consagra a cláusula geral da responsabilidade objetiva fundada na teoria do risco da atividade." },
+      { id: "dc2", subject: "Direito Civil", pillar: "Doutrina", source: "Teoria do Negócio Jurídico", statement: "Na doutrina civilista (Escada Ponteana), sobre os defeitos do negócio jurídico, o prazo decadencial para pleitear a anulação do negócio jurídico celebrado sob erro, dolo ou coação é de:", options: ["2 anos, contado da data em que o agente atingiu a maioridade.", "3 anos, sendo imprescritível nos casos de coação moral irresistível.", "4 anos, contado no caso de coação do dia em que ela cessar, e nos de erro ou dolo do dia em que se realizou o negócio jurídico.", "5 anos, tratando-se de nulidade absoluta reconhecível de ofício pelo juiz."], correct: 2, explanation: "Art. 178 do Código Civil: prazo decadencial de 4 anos (contado do fim da coação ou da realização do negócio nos casos de erro/dolo)." },
+      { id: "pc1", subject: "Processo Civil", pillar: "Legislação Vigente", source: "CPC/2015 (Art. 304)", statement: "De acordo com o Código de Processo Civil, concedida a tutela antecipada requerida em caráter antecedente, ela se tornará estável se:", options: ["Não for interposto o respectivo recurso contra a decisão que a concedeu, extinguindo-se o processo sem formação de coisa julgada material.", "O réu apresentar contestação no prazo de 15 dias, formando-se imediatamente coisa julgada material.", "O autor não aditar a petição inicial no prazo de 30 dias, hipótese em que a decisão se torna irrecorrível.", "Houver concordância expressa do Ministério Público, impedindo qualquer ação revisional futura."], correct: 0, explanation: "Art. 304 do CPC: estabiliza-se se não houver recurso (agravo de instrumento), extinguindo o processo sem coisa julgada (cabe ação revisional em 2 anos)." },
+      { id: "pc2", subject: "Processo Civil", pillar: "Jurisprudência", source: "STJ - Tema 1.296 / Súmula 410", statement: "Segundo entendimento consolidado pelo Superior Tribunal de Justiça (Súmula 410 e Tema Repetitivo 1.296), a cobrança da multa diária (astreintes) pelo descumprimento de obrigação de fazer ou de não fazer:", options: ["Independe de intimação do devedor, bastando a publicação no Diário de Justiça Eletrônico em nome do advogado.", "Exige a prévia intimação pessoal do devedor para o cumprimento da obrigação.", "Só é cabível após o trânsito em julgado da sentença condenatória.", "Não pode ultrapassar o valor principal da causa, sob pena de extinção da execução."], correct: 1, explanation: "Súmula 410/STJ e Tema 1.296/STJ (Corte Especial, 2026): exige prévia intimação pessoal do devedor." },
+      { id: "co1", subject: "Direito Constitucional", pillar: "Legislação Vigente", source: "CF/88 e Lei 9.882/99", statement: "Sobre a Arguição de Descumprimento de Preceito Fundamental (ADPF) no controle concentrado de constitucionalidade brasileiro, é correto afirmar que:", options: ["Não pode ter por objeto atos normativos municipais nem direito anterior à Constituição de 1988.", "Possui caráter subsidiário, sendo cabível apenas quando não houver qualquer outro meio eficaz de sanar a lesividade a preceito fundamental.", "Pode ser proposta por qualquer cidadão brasileiro no pleno gozo de seus direitos políticos.", "Tem suas decisões dotadas apenas de efeito inter partes, sem efeito vinculante."], correct: 1, explanation: "Art. 4º, § 1º, Lei 9.882/99: subsidiariedade da ADPF. Cabe inclusive contra leis municipais e direito pré-constitucional." },
+      { id: "co2", subject: "Direito Constitucional", pillar: "Jurisprudência", source: "STF - Súmula Vinculante 11", statement: "Nos termos da Súmula Vinculante 11 do Supremo Tribunal Federal, o uso de algemas:", options: ["É regra obrigatória para todo preso em flagrante delito conduzido à delegacia.", "Só é lícito em casos de resistência e de fundado receio de fuga ou de perigo à integridade física própria ou alheia, justificada a excepcionalidade por escrito.", "Depende sempre de autorização judicial prévia, mesmo diante de resistência violenta no flagrante.", "Se utilizado sem justificativa escrita, acarreta apenas sanção disciplinar administrativa, nunca nulidade."], correct: 1, explanation: "Súmula Vinculante 11/STF: uso excepcional, apenas em resistência, receio de fuga ou perigo, com justificativa por escrito sob pena de responsabilidade e nulidade." },
+      { id: "dp1", subject: "Direito Penal", pillar: "Doutrina", source: "Código Penal (Art. 20 e 21)", statement: "Na teoria geral do crime, tratando-se de erro sobre elemento constitutivo do tipo legal de crime (erro de tipo essencial):", options: ["Exclui sempre o dolo, mas permite a punição por crime culposo, se previsto em lei e o erro for evitável.", "Exclui a culpabilidade por ausência de potencial consciência da ilicitude, mantendo intacto o dolo.", "Não gera qualquer consequência jurídica, pois ninguém pode alegar desconhecimento da lei.", "Reduz a pena de um sexto a um terço, sem jamais afastar a tipicidade dolosa."], correct: 0, explanation: "Art. 20, caput, CP: erro de tipo essencial sempre exclui o dolo; se vencível/evitável, pune-se por culpa se houver previsão legal." },
+      { id: "dp2", subject: "Direito Penal", pillar: "Jurisprudência", source: "STJ - Temas 1.154 e 1.241", statement: "De acordo com a jurisprudência do STJ acerca do tráfico privilegiado (art. 33, § 4º, da Lei 11.343/2006), a expressiva quantidade de droga apreendida:", options: ["Nunca pode ser valorada para afastar a minorante, pois a lei exige apenas primariedade e bons antecedentes.", "Pode, por si só, afastar a incidência da causa de diminuição de pena, quando o volume apreendido for incompatível com a condição de pequeno ou eventual traficante.", "Torna obrigatória a aplicação da fração mínima de redução (1/6), sem impedir o privilégio.", "Converte automaticamente o crime em associação para o tráfico."], correct: 1, explanation: "STJ (Temas 1.154 e 1.241, 2026): a expressiva quantidade de droga pode afastar o privilégio quando incompatível com pequeno ou eventual traficante." },
+      { id: "pp1", subject: "Processo Penal", pillar: "Legislação Vigente", source: "CPP (Art. 28-A)", statement: "Sobre o Acordo de Não Persecução Penal (ANPP), previsto no art. 28-A do Código de Processo Penal, assinale a alternativa correta:", options: ["Pode ser proposto mesmo quando o crime tiver sido praticado com violência ou grave ameaça à pessoa.", "Exige pena máxima abstrata inferior a 4 anos e dispensa a confissão do investigado.", "Exige que não seja caso de arquivamento, confissão formal e circunstancial, infração sem violência ou grave ameaça e com pena mínima inferior a 4 anos.", "É direito público subjetivo que obriga o juiz a homologá-lo mesmo sem concordância do Ministério Público."], correct: 2, explanation: "Art. 28-A do CPP: não ser caso de arquivamento + confissão formal e circunstancial + crime sem violência/grave ameaça + pena mínima < 4 anos." },
+      { id: "pp2", subject: "Processo Penal", pillar: "Jurisprudência", source: "CPP (Art. 311) e STF", statement: "Em observância ao sistema acusatório e à redação vigente do art. 311 do CPP, a prisão preventiva:", options: ["Pode ser decretada de ofício pelo juiz durante o curso da ação penal, embora vedada na fase de inquérito.", "Não pode ser decretada de ofício pelo juiz em nenhuma fase da persecução penal, dependendo de requerimento do MP, querelante, assistente, ou representação policial.", "Pode ser decretada de ofício pelo delegado de polícia por até 5 dias.", "Independe de fundamentação concreta quando se tratar de crime hediondo."], correct: 1, explanation: "Art. 311 do CPP: vedada a decretação de prisão preventiva de ofício pelo juiz tanto na investigação quanto na ação penal." },
+      { id: "da1", subject: "Direito Administrativo", pillar: "Legislação Vigente", source: "Lei 14.133/2021 (Art. 28)", statement: "Na Nova Lei de Licitações e Contratos Administrativos (Lei nº 14.133/2021), qual alternativa apresenta APENAS modalidades de licitação vigentes?", options: ["Pregão, concorrência, tomada de preços e convite.", "Pregão, concorrência, concurso, leilão e diálogo competitivo.", "Concorrência, convite, pregão e credenciamento.", "Leilão, diálogo competitivo, registro de preços e tomada de preços."], correct: 1, explanation: "Art. 28 da Lei 14.133/2021: pregão, concorrência, concurso, leilão e diálogo competitivo (tomada de preços e convite foram extintas)." },
+      { id: "da2", subject: "Direito Administrativo", pillar: "Jurisprudência", source: "STF - Súmula 473", statement: "O poder de autotutela da Administração Pública, consolidado na Súmula 473 do STF, estabelece que a Administração:", options: ["Só pode anular seus atos ilegais por meio de ação judicial proposta pelo Ministério Público.", "Pode anular seus próprios atos, quando eivados de vícios que os tornam ilegais, e revogá-los por motivo de conveniência ou oportunidade, respeitados os direitos adquiridos e ressalvada a apreciação judicial.", "Pode revogar atos ilegais com efeitos retroativos (ex tunc) e anular atos válidos por conveniência.", "Não precisa observar o contraditório e a ampla defesa quando a anulação repercutir na esfera individual."], correct: 1, explanation: "Súmula 473/STF: anulação (ilegalidade) e revogação (conveniência/oportunidade), respeitados os direitos adquiridos e o controle judicial." },
+      { id: "con1", subject: "Direito do Consumidor", pillar: "Legislação Vigente", source: "CDC (Arts. 26 e 27)", statement: "Segundo o Código de Defesa do Consumidor, o direito de reclamar pelos vícios aparentes ou de fácil constatação caduca em:", options: ["30 dias para serviços e produtos não duráveis; e 90 dias para serviços e produtos duráveis.", "5 anos, independentemente de o produto ser durável ou não durável.", "60 dias para produtos não duráveis e 180 dias para produtos duráveis.", "15 dias a contar da emissão da nota fiscal, sem distinção de bens."], correct: 0, explanation: "Art. 26 do CDC: 30 dias (não duráveis) e 90 dias (duráveis). O prazo de 5 anos (art. 27) é prescricional para fato do produto/serviço (acidente de consumo)." },
+      { id: "con2", subject: "Direito do Consumidor", pillar: "Jurisprudência", source: "STJ - Tema 929", statement: "Conforme tese firmada pelo STJ no Tema Repetitivo 929 sobre o parágrafo único do art. 42 do CDC, a restituição em dobro do indébito cobrado do consumidor:", options: ["Exige prova cabal de má-fé subjetiva (dolo) do fornecedor.", "Independe da natureza do elemento volitivo do fornecedor, sendo cabível quando a cobrança indevida consubstanciar conduta contrária à boa-fé objetiva, salvo engano justificável.", "Aplica-se apenas a contratos bancários e de telefonia.", "Foi declarada inconstitucional, cabendo apenas devolução simples."], correct: 1, explanation: "Tema 929/STJ: independe de má-fé subjetiva, bastando conduta contrária à boa-fé objetiva, salvo engano justificável." },
+      { id: "emp1", subject: "Direito Empresarial", pillar: "Legislação Vigente", source: "Lei 11.101/2005 (Art. 6º)", statement: "Na Recuperação Judicial (Lei nº 11.101/2005), o deferimento do processamento suspende o curso da prescrição e das execuções relativas a créditos sujeitos ao plano (stay period) pelo prazo de:", options: ["90 dias, improrrogáveis em qualquer circunstância.", "180 dias, prorrogável por igual período uma única vez, em caráter excepcional, desde que o devedor não haja concorrido com a superação do lapso temporal.", "360 dias corridos, renováveis automaticamente por decisão da assembleia de credores.", "180 dias, abrangendo inclusive execuções fiscais da União."], correct: 1, explanation: "Art. 6º, § 4º, Lei 11.101/2005: stay period de 180 dias, prorrogável por igual período uma única vez em caráter excepcional." },
+      { id: "emp2", subject: "Direito Empresarial", pillar: "Doutrina", source: "Teoria dos Títulos de Crédito", statement: "No Direito Cambiário, o princípio segundo o qual o possuidor de boa-fé exercita direito próprio, não podendo ser atingido por defesas fundadas em relações pessoais do devedor com o sacador ou portadores anteriores, denomina-se:", options: ["Princípio da cartularidade.", "Princípio da autonomia (subprincípio da inoponibilidade das exceções pessoais).", "Princípio da tipicidade societária.", "Princípio da relatividade contratual."], correct: 1, explanation: "Princípio da autonomia e inoponibilidade das exceções pessoais a terceiros de boa-fé (art. 916 do CC e art. 17 da LUG)." },
+      { id: "el1", subject: "Direito Eleitoral", pillar: "Legislação Vigente", source: "CF/88 (Art. 16)", statement: "Sobre o princípio da anualidade (ou anterioridade) eleitoral previsto no art. 16 da Constituição Federal:", options: ["A lei que alterar o processo eleitoral entra em vigor após 1 ano de sua publicação.", "A lei que alterar o processo eleitoral entrará em vigor na data de sua publicação, não se aplicando à eleição que ocorra até um ano da data de sua vigência.", "Aplica-se apenas às resoluções administrativas do TSE sobre logística das urnas.", "Permite que alterações de regras de inelegibilidade valham imediatamente, mesmo a 3 meses do pleito."], correct: 1, explanation: "Art. 16 da CF/88: entra em vigor na data da publicação, mas não se aplica à eleição que ocorra até 1 ano da data de sua vigência." },
+      { id: "el2", subject: "Direito Eleitoral", pillar: "Jurisprudência", source: "STF - Súmula Vinculante 18", statement: "Conforme a Súmula Vinculante 18 do Supremo Tribunal Federal, a dissolução da sociedade ou do vínculo conjugal no curso do mandato:", options: ["Afasta imediatamente a inelegibilidade reflexa prevista no § 7º do art. 14 da Constituição Federal.", "Não afasta a inelegibilidade prevista no § 7º do art. 14 da Constituição Federal.", "Só mantém a inelegibilidade se houver filhos comuns do casal.", "Transfere a inelegibilidade apenas para parentes de terceiro grau."], correct: 1, explanation: "Súmula Vinculante 18/STF: a dissolução da sociedade ou do vínculo conjugal no curso do mandato não afasta a inelegibilidade reflexa." },
+      { id: "dh1", subject: "Direitos Humanos", pillar: "Jurisprudência", source: "CF/88 e STF (RE 466.343)", statement: "Segundo a Constituição Federal e a jurisprudência do STF, os tratados internacionais sobre direitos humanos que NÃO forem aprovados pelo rito qualificado do art. 5º, § 3º (2 turnos, 3/5), possuem status hierárquico:", options: ["De lei ordinária federal, podendo ser revogados por lei posterior.", "Supraconstitucional, prevalecendo sobre cláusulas pétreas da Constituição.", "Supralegal, situando-se abaixo da Constituição Federal e acima de toda a legislação infraconstitucional.", "Meramente programático, sem força vinculante no ordenamento interno."], correct: 2, explanation: "STF (RE 466.343): tratados de direitos humanos fora do rito do art. 5º, § 3º possuem status supralegal." },
+      { id: "dh2", subject: "Direitos Humanos", pillar: "Doutrina", source: "Sistema Interamericano", statement: "No Sistema Interamericano de Proteção dos Direitos Humanos, quem possui legitimidade para submeter um caso contencioso diretamente à Corte Interamericana de Direitos Humanos?", options: ["Qualquer cidadão vítima de violação de direitos humanos, diretamente na Corte.", "Apenas os Estados-partes que reconheceram a competência da Corte e a Comissão Interamericana de Direitos Humanos (CIDH).", "Exclusivamente o Ministério Público do país onde ocorreu a violação.", "Qualquer organização não governamental legalmente constituída há mais de 2 anos."], correct: 1, explanation: "Art. 61.1 do Pacto de São José da Costa Rica: apenas Estados-partes e a Comissão (CIDH) podem submeter casos à Corte." },
+      { id: "fd1", subject: "Filosofia do Direito", pillar: "Doutrina", source: "Hans Kelsen (Teoria Pura)", statement: "Na 'Teoria Pura do Direito' de Hans Kelsen, o fundamento último de validade de todo o ordenamento jurídico positivo, pressuposto lógico-transcendentalmente, é:", options: ["O Direito Natural divino.", "A Norma Fundamental (Grundnorm).", "A regra de reconhecimento empírica de Herbert Hart.", "A moralidade crítica comunitária."], correct: 1, explanation: "Para Kelsen, a Norma Fundamental (Grundnorm) é pressuposta lógico-transcendentalmente como fundamento de validade da primeira Constituição." },
+      { id: "fd2", subject: "Filosofia do Direito", pillar: "Doutrina", source: "Ronald Dworkin", statement: "Na crítica de Ronald Dworkin ao positivismo jurídico ('Levando os Direitos a Sério'), a diferença lógica entre regras jurídicas e princípios jurídicos reside no fato de que:", options: ["As regras aplicam-se à maneira do 'tudo ou nada', enquanto os princípios possuem uma dimensão de peso ou importância.", "Os princípios não possuem força normativa, servindo apenas como conselhos éticos.", "As regras dependem sempre de ponderação proporcional, enquanto os princípios jamais colidem.", "Os princípios só se aplicam quando há lacuna absoluta no texto constitucional."], correct: 0, explanation: "Para Dworkin, regras operam no modo 'tudo ou nada' e princípios possuem dimensão de peso/importância." },
+      { id: "dt1", subject: "Direito do Trabalho", pillar: "Legislação Vigente", source: "CF/88 (Art. 7º, XXIX) e CLT", statement: "Sobre a prescrição dos créditos resultantes das relações de trabalho urbano e rural (art. 7º, XXIX, da CF e art. 11 da CLT), assinale a alternativa correta:", options: ["O prazo é de 5 anos após a extinção do contrato de trabalho, sem limite retroativo.", "O prazo é de 5 anos para os trabalhadores urbanos e rurais, até o limite de 2 anos após a extinção do contrato de trabalho.", "O prazo bienal aplica-se durante a vigência do contrato e o quinquenal após a demissão.", "A ação trabalhista é imprescritível durante toda a relação de emprego, contando-se 10 anos após a saída."], correct: 1, explanation: "Art. 7º, XXIX, CF e Art. 11 CLT: prescrição quinquenal (5 anos) até o limite de 2 anos após a extinção do contrato." },
+      { id: "dt2", subject: "Direito do Trabalho", pillar: "Legislação Vigente", source: "CLT (Art. 611-B)", statement: "Conforme o art. 611-B da CLT (Reforma Trabalhista), constitui objeto ILÍCITO de convenção coletiva ou acordo coletivo de trabalho a supressão ou redução do seguinte direito:", options: ["Pacto quanto à jornada de trabalho, observados os limites constitucionais.", "Banco de horas anual.", "Valor dos depósitos mensais e da indenização rescisória do Fundo de Garantia do Tempo de Serviço (FGTS).", "Intervalo intrajornada para jornadas superiores a 6 horas, respeitado o limite mínimo de 30 minutos."], correct: 2, explanation: "Art. 611-B, III, CLT: é ilícito suprimir ou reduzir depósitos mensais e multa rescisória do FGTS via negociação coletiva." },
+      { id: "pt1", subject: "Processo do Trabalho", pillar: "Legislação Vigente", source: "CLT (Arts. 775 e 895)", statement: "No Processo do Trabalho, após a Reforma Trabalhista (Lei nº 13.467/2017), os prazos processuais estabelecidos na CLT são contados:", options: ["Em dias corridos, sendo de 15 dias o prazo para Recurso Ordinário.", "Em dias úteis, com exclusão do dia do começo e inclusão do dia do vencimento, sendo de 8 dias o prazo para Recurso Ordinário.", "Em dias úteis apenas para a Fazenda Pública e corridos para as empresas privadas.", "Em horas, iniciando-se imediatamente no momento da audiência."], correct: 1, explanation: "Art. 775 da CLT: contagem em dias úteis; Recurso Ordinário tem prazo de 8 dias úteis (art. 895 CLT)." },
+      { id: "pt2", subject: "Processo do Trabalho", pillar: "Jurisprudência", source: "STF - ADI 5766", statement: "Ao julgar a ADI 5766, o Supremo Tribunal Federal decidiu, quanto ao beneficiário da justiça gratuita na Justiça do Trabalho:", options: ["Ser constitucional a cobrança automática de honorários sucumbenciais e periciais descontados dos créditos obtidos pelo trabalhador pobre.", "Ser inconstitucional a exigência de pagamento de honorários periciais e advocatícios de sucumbência por beneficiários da justiça gratuita, mesmo quando obtiverem créditos em juízo.", "Extinguir o instituto da justiça gratuita nas reclamações trabalhistas acima de 20 salários mínimos.", "Obrigar o sindicato a pagar as custas do processo caso o trabalhador perca a ação."], correct: 1, explanation: "STF, ADI 5766: declarou inconstitucional descontar honorários periciais/sucumbenciais de créditos obtidos por beneficiário da justiça gratuita." },
+      { id: "prev1", subject: "Direito Previdenciário", pillar: "Jurisprudência", source: "STF - Tema 1.102 / ADIs 2.110 e 2.111", statement: "No julgamento definitivo sobre a chamada 'Revisão da Vida Toda' (ADIs 2.110 e 2.111 e Tema 1.102/STF, recursos encerrados em 2026), o Supremo Tribunal Federal decidiu que:", options: ["O segurado tem direito de optar pela regra definitiva do art. 29 da Lei 8.213/91 sempre que os salários anteriores a julho de 1994 forem maiores.", "A regra de transição do art. 3º da Lei nº 9.876/1999 é de aplicação obrigatória, não podendo o segurado escolher o cálculo que considerar mais benéfico.", "Apenas os trabalhadores rurais têm direito de incluir contribuições anteriores a 1994.", "Todos os aposentados que receberam valores até 2024 por decisão judicial deverão devolvê-los integralmente ao INSS."], correct: 1, explanation: "STF (ADIs 2.110/2.111 e Tema 1.102): a regra de transição da Lei 9.876/99 é obrigatória, afastando a revisão da vida toda." },
+      { id: "prev2", subject: "Direito Previdenciário", pillar: "Legislação Vigente", source: "Lei 8.213/1991 (Arts. 25 e 26)", statement: "Nos termos da Lei nº 8.213/1991, qual benefício previdenciário do Regime Geral de Previdência Social (RGPS) INDEPENDE de carência para sua concessão?", options: ["Aposentadoria programada urbana (180 contribuições).", "Auxílio por incapacidade temporária decorrente de doença comum não grave.", "Pensão por morte e salário-família, bem como salário-maternidade para a segurada empregada.", "Salário-maternidade para a contribuinte individual (10 contribuições mensais)."], correct: 2, explanation: "Art. 26 da Lei 8.213/91: pensão por morte, salário-família, auxílio-acidente e salário-maternidade (empregada/avulsa/doméstica) independem de carência." },
+      { id: "inf1", subject: "Informativos dos Tribunais Superiores", pillar: "Jurisprudência", source: "STJ - Tema 1.157 (2026)", statement: "Em tese repetitiva fixada pelo Superior Tribunal de Justiça (Tema 1.157, 2026), decidiu-se que o INSS:", options: ["Não pode cancelar administrativamente benefício por incapacidade concedido por sentença transitada em julgado, exigindo-se ação revisional.", "Pode cancelar, na esfera administrativa, benefícios por incapacidade concedidos por decisão judicial transitada em julgado, sem necessidade de propor ação revisional.", "Só pode revisar benefícios judiciais após 10 anos da implantação.", "Depende de autorização prévia do Ministério Público Federal para convocar segurados para perícia."], correct: 1, explanation: "Tema Repetitivo 1.157/STJ (2026): o INSS pode cancelar administrativamente benefício por incapacidade concedido judicialmente após perícia médica, sem ação revisional." },
+      { id: "inf2", subject: "Informativos dos Tribunais Superiores", pillar: "Jurisprudência", source: "STJ - Tema 1.295 (2026)", statement: "Segundo tese repetitiva consolidada pela Segunda Seção do STJ em 2026 (Tema 1.295), quanto ao tratamento de pacientes com Transtorno do Espectro Autista (TEA) por planos de saúde:", options: ["É válida a cláusula contratual que limita a 40 sessões anuais de fonoaudiologia e terapia ocupacional.", "É abusiva a limitação da quantidade de sessões de terapia multidisciplinar prescritas a pacientes com Transtorno do Espectro Autista (TEA).", "Os planos de saúde são obrigados a custear apenas consultas médicas, excluindo terapias.", "A cobertura depende exclusivamente de o procedimento gerar internação hospitalar."], correct: 1, explanation: "Tema Repetitivo 1.295/STJ (2026): é abusiva a limitação da quantidade de sessões de terapia multidisciplinar para pacientes com TEA." },
+      { id: "lp1", subject: "Língua Portuguesa Brasileira", pillar: "Doutrina", source: "Norma Culta (Crase e Regência)", statement: "Assinale a alternativa em que o emprego do acento indicativo de crase está INTEGRALMENTE correto segundo a norma-padrão da Língua Portuguesa:", options: ["O juiz referiu-se à todas as provas constantes dos autos.", "A petição foi protocolada às pressas, visando à garantia do direito à ampla defesa.", "O réu começou à falar antes da oitiva das testemunhas.", "Entregou o memorial à Vossa Excelência na audiência de conciliação."], correct: 1, explanation: "'Às pressas' (locução adverbial feminina), 'visando à garantia' e 'direito à ampla defesa'. Não se usa crase antes de 'todas', verbo ('falar') e 'Vossa Excelência'." },
+      { id: "lp2", subject: "Língua Portuguesa Brasileira", pillar: "Doutrina", source: "Concordância e Sintaxe", statement: "Considerando a função do vocábulo 'se' e as regras de concordância verbal da Língua Portuguesa Brasileira, a frase que respeita rigorosamente a norma culta é:", options: ["Analisa-se, nesta sessão plenária, diversos recursos extraordinários relevantes.", "Tratam-se de garantias fundamentais previstas na Constituição Federal.", "Analisam-se, nesta sessão plenária, diversos recursos extraordinários relevantes.", "Precisam-se de advogados especializados em Direito Previdenciário."], correct: 2, explanation: "'Analisam-se diversos recursos' tem 'se' como partícula apassivadora, concordando com o sujeito paciente no plural. Em 'Trata-se de...' e 'Precisa-se de...' o verbo fica no singular." }
+    ];
+
+    const BUILT_IN_FLASHCARDS = [
+      { id: "fc1", subject: "Direito Civil", pillar: "Doutrina", front: "Quais são os 3 planos da 'Escada Ponteana' do Negócio Jurídico e os requisitos de validade do Art. 104 do CC?", back: "Planos: Existência, Validade e Eficácia. Requisitos de validade (Art. 104 CC): agente capaz; objeto lícito, possível, determinado ou determinável; e forma prescrita ou não defesa em lei." },
+      { id: "fc2", subject: "Processo Civil", pillar: "Legislação Vigente", front: "A tutela antecipada antecedente estabilizada (Art. 304 CPC) faz coisa julgada material?", back: "Não! A decisão conserva seus efeitos enquanto não revista, reformada ou invalidada por ação própria (prazo decadencial de 2 anos), mas NÃO faz coisa julgada (§ 6º do art. 304)." },
+      { id: "fc3", subject: "Direito Constitucional", pillar: "Legislação Vigente", front: "Quais são as 4 Cláusulas Pétreas expressas no Art. 60, § 4º da CF/88?", back: "1) Forma federativa de Estado; 2) Voto direto, secreto, universal e periódico; 3) Separação dos Poderes; 4) Direitos e garantias individuais." },
+      { id: "fc4", subject: "Direito Penal", pillar: "Legislação Vigente", front: "Qual a diferença prática entre Desistência Voluntária / Arrependimento Eficaz (Art. 15 CP) e Arrependimento Posterior (Art. 16 CP)?", back: "Art. 15 ('Ponte de Ouro'): antes da consumação, o agente responde só pelos atos já praticados (exclui a tentativa). Art. 16 ('Ponte de Prata'): após a consumação sem violência/grave ameaça, repara o dano até o recebimento da denúncia e reduz a pena de 1/3 a 2/3." },
+      { id: "fc5", subject: "Processo Penal", pillar: "Legislação Vigente", front: "O juiz pode decretar a prisão preventiva de ofício durante a ação penal?", back: "Não! Segundo o Art. 311 do CPP e a jurisprudência do STF/STJ, a prisão preventiva depende sempre de requerimento do MP, querelante, assistente ou representação da autoridade policial." },
+      { id: "fc6", subject: "Direito Administrativo", pillar: "Doutrina", front: "Quais são os atributos do Ato Administrativo (mnemônico PATI) e qual é o único presente em TODOS os atos?", back: "Presunção de legitimidade/veracidade, Autoexecutoriedade, Tipicidade e Imperatividade. A Presunção de legitimidade (e a Tipicidade, para parte da doutrina) está presente em todos; Imperatividade e Autoexecutoriedade não existem em todos (ex: certidões)." },
+      { id: "fc7", subject: "Direito do Consumidor", pillar: "Legislação Vigente", front: "Na inversão do ônus da prova (Art. 6º, VIII, CDC), verossimilhança e hipossuficiência são requisitos cumulativos ou alternativos?", back: "Alternativos! Basta a presença da verossimilhança das alegações OU da hipossuficiência do consumidor. Segundo o STJ, trata-se de regra de instrução (decidida antes da sentença)." },
+      { id: "fc8", subject: "Direito Empresarial", pillar: "Doutrina", front: "Diferencie Teoria Maior (Art. 50 CC) e Teoria Menor (Art. 28, § 5º CDC) da Desconsideração da Personalidade Jurídica.", back: "Teoria Maior (CC): exige abuso da personalidade jurídica, caracterizado por desvio de finalidade OU confusão patrimonial. Teoria Menor (CDC/Ambiental): basta a personalidade ser obstáculo ao ressarcimento do prejuízo." },
+      { id: "fc9", subject: "Direito Eleitoral", pillar: "Legislação Vigente", front: "Quais as idades mínimas constitucionais de elegibilidade (Art. 14, § 3º, VI, CF)?", back: "35 anos: Presidente, Vice-Presidente e Senador. 30 anos: Governador e Vice. 21 anos: Deputado (Federal/Estadual/Distrital), Prefeito, Vice-Prefeito e Juiz de Paz. 18 anos: Vereador." },
+      { id: "fc10", subject: "Direitos Humanos", pillar: "Jurisprudência", front: "Quais são os dois status possíveis para Tratados Internacionais de Direitos Humanos no Brasil?", back: "1) Equivalente à Emenda Constitucional: se aprovado em 2 turnos por 3/5 em cada Casa (Art. 5º, § 3º CF). 2) Supralegal: acima das leis e abaixo da CF (RE 466.343/STF), se aprovado pelo rito comum." },
+      { id: "fc11", subject: "Filosofia do Direito", pillar: "Doutrina", front: "Como Robert Alexy define 'Regras' e 'Princípios' na teoria da ponderação?", back: "Regras são mandados definitivos (aplicam-se por subsunção). Princípios são 'mandados de otimização' (devem ser realizados na maior medida possível, conforme as possibilidades fáticas e jurídicas, resolvidos por ponderação/proporcionalidade)." },
+      { id: "fc12", subject: "Direito do Trabalho", pillar: "Legislação Vigente", front: "Quais os 5 requisitos fático-jurídicos da relação de emprego (Arts. 2º e 3º da CLT)?", back: "1) Pessoa física; 2) Pessoalidade; 3) Não eventualidade (habitualidade); 4) Onerosidade; 5) Subordinação jurídica." },
+      { id: "fc13", subject: "Processo do Trabalho", pillar: "Legislação Vigente", front: "Quais as regras principais do Rito Sumaríssimo trabalhista (Art. 852-A e seguintes da CLT)?", back: "Valor da causa acima de 2 até 40 salários mínimos; excluída a Administração Pública direta, autárquica e fundacional; máximo de 2 testemunhas por parte; pedido certo, determinado e com indicação do valor." },
+      { id: "fc14", subject: "Direito Previdenciário", pillar: "Legislação Vigente", front: "Quais são as 5 categorias de Segurados Obrigatórios do RGPS (Art. 11 da Lei 8.213/91)?", back: "1) Empregado; 2) Empregado Doméstico; 3) Contribuinte Individual; 4) Trabalhador Avulso; 5) Segurado Especial." },
+      { id: "fc15", subject: "Informativos dos Tribunais Superiores", pillar: "Jurisprudência", front: "STJ (Tema 1.157, 2026): O INSS pode cancelar administrativamente benefício por incapacidade concedido por sentença judicial transitada em julgado?", back: "Sim! O STJ decidiu que, constatada a recuperação em perícia administrativa, o INSS pode cancelar o benefício administrativamente, sem necessidade de propor ação revisional judicial." },
+      { id: "fc16", subject: "Língua Portuguesa Brasileira", pillar: "Doutrina", front: "Quando usar 'por que', 'por quê', 'porque' e 'porquê'?", back: "'Por que' = pergunta ou 'pelo qual / por qual razão'. 'Por quê' = fim de frase ou isolado antes de pontuação. 'Porque' = resposta/explicação ('pois'). 'Porquê' = substantivo sinônimo de 'o motivo' (vem com artigo/pronome)." }
+    ];
+
+    const DAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+    const STORAGE_KEY_V2 = "jurisfoco_v2_state";
+    const STORAGE_KEY_V1 = "jurisfoco_v1_state";
+
+    function createDefaultState() {
+      return {
+        darkMode: false,
+        streak: 0,
+        lastStudyDate: "",
+        studyMinutes: 0,
+        schedule: [
+          { id: 101, day: 1, time: "14:00", subject: "Direito Constitucional", type: "Questões", goal: "30 questões (Banca/Concurso)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 102, day: 1, time: "16:00", subject: "Língua Portuguesa Brasileira", type: "Questões", goal: "25 questões (Gramática e Texto)", doutrina: true, juris: false, lei: false, done: false },
+          { id: 103, day: 1, time: "19:00", subject: "Direito Civil", type: "Faculdade / Aula", goal: "Resumo + 15 questões", doutrina: true, juris: true, lei: true, done: false },
+          { id: 201, day: 2, time: "14:00", subject: "Direito Administrativo", type: "Questões", goal: "30 questões (Atos e Licitações)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 202, day: 2, time: "16:00", subject: "Processo Civil", type: "Questões", goal: "25 questões (CPC Vigente)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 203, day: 2, time: "19:00", subject: "Direito Penal", type: "Faculdade / Aula", goal: "Parte Geral/Especial + 20 questões", doutrina: true, juris: true, lei: true, done: false },
+          { id: 301, day: 3, time: "14:00", subject: "Processo Penal", type: "Questões", goal: "25 questões (Inquérito/Prisões)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 302, day: 3, time: "16:00", subject: "Direito do Trabalho", type: "Questões", goal: "20 questões (CLT + Súmulas TST)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 303, day: 3, time: "19:00", subject: "Processo do Trabalho", type: "Questões", goal: "20 questões (Recursos/Execução)", doutrina: false, juris: true, lei: true, done: false },
+          { id: 401, day: 4, time: "14:00", subject: "Direito do Consumidor", type: "Questões", goal: "20 questões (CDC + STJ)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 402, day: 4, time: "16:00", subject: "Direito Empresarial", type: "Questões", goal: "20 questões (Societário/Falência)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 403, day: 4, time: "19:00", subject: "Direito Eleitoral", type: "Questões", goal: "20 questões (TSE + Lei Seca)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 501, day: 5, time: "14:00", subject: "Direitos Humanos", type: "Questões", goal: "20 questões (Tratados + CF)", doutrina: true, juris: true, lei: true, done: false },
+          { id: 502, day: 5, time: "16:00", subject: "Filosofia do Direito", type: "Revisão", goal: "15 questões (Teoria/Escolas)", doutrina: true, juris: false, lei: false, done: false },
+          { id: 503, day: 5, time: "19:00", subject: "Informativos dos Tribunais Superiores", type: "Revisão", goal: "Leitura STF/STJ + 15 questões", doutrina: false, juris: true, lei: false, done: false },
+          { id: 601, day: 6, time: "09:00", subject: "Direito Constitucional", type: "Simulado", goal: "Simulado Geral no App", doutrina: true, juris: true, lei: true, done: false },
+          { id: 602, day: 6, time: "15:00", subject: "Direito Civil", type: "Revisão", goal: "Caderno de Erros + Lei Seca", doutrina: false, juris: true, lei: true, done: false },
+          { id: 1, day: 0, time: "10:00", subject: "Informativos dos Tribunais Superiores", type: "Revisão", goal: "Revisão semanal de julgados", doutrina: false, juris: true, lei: false, done: false },
+          { id: 2, day: 0, time: "11:00", subject: "Língua Portuguesa Brasileira", type: "Revisão", goal: "Redação / Interpretação", doutrina: true, juris: false, lei: false, done: false },
+          { id: 3, day: 0, time: "15:00", subject: "Direito Previdenciário", type: "Questões", goal: "25 questões (Leis 8.212 e 8.213/91)", doutrina: true, juris: true, lei: true, done: false }
+        ],
+        questionLogs: [],
+        customQuestions: [],
+        customFlashcards: [],
+        mistakeIds: [],
+        reminders: [
+          { id: 1, time: "08:00", text: "Leitura diária de Lei Seca (15 min)" },
+          { id: 2, time: "20:00", text: "Revisar Informativos STF/STJ do dia" }
+        ],
+        lastNotifiedMinute: ""
+      };
+    }
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) return { ...def, ...JSON.parse(rawV2) };
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) return { ...def, ...JSON.parse(rawV1) };
+        return def;
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let state = loadState();
+    let selectedScheduleDay = new Date().getDay();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+    }
+
+    function getAllQuestions() {
+      return [...BUILT_IN_QUESTIONS, ...(state.customQuestions || [])];
+    }
+
+    function getAllFlashcards() {
+      return [...BUILT_IN_FLASHCARDS, ...(state.customFlashcards || [])];
+    }
+
+    function registerStudyActivity(extraMinutes = 0) {
+      const todayISO = new Date().toISOString().slice(0, 10);
+      const yesterdayISO = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (state.lastStudyDate !== todayISO) {
+        state.streak = state.lastStudyDate === yesterdayISO ? (state.streak || 0) + 1 : 1;
+        state.lastStudyDate = todayISO;
+      }
+      if (extraMinutes > 0) {
+        state.studyMinutes = (state.studyMinutes || 0) + extraMinutes;
+      }
+      saveState();
+    }
+
+    // ==========================================
+    // 2. TEMA ESCURO, NAVEGAÇÃO & MODAIS
+    // ==========================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.darkMode) {
+        html.classList.add('dark');
+        document.getElementById('theme-btn-desktop').textContent = '☀️';
+        document.getElementById('theme-btn-mobile').textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        document.getElementById('theme-btn-desktop').textContent = '🌙';
+        document.getElementById('theme-btn-mobile').textContent = '🌙';
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-amber-500 text-slate-900";
+        } else {
+          btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800";
+        }
+      });
+
+      document.querySelectorAll('.mob-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = "mob-btn flex flex-col items-center text-[11px] font-semibold text-amber-500";
+        } else {
+          btn.className = "mob-btn flex flex-col items-center text-[11px] font-medium text-slate-500";
+        }
+      });
+
+      renderAll();
+    }
+
+    function switchQuestoesSubtab(sub) {
+      const views = ['praticar', 'erros', 'desempenho'];
+      views.forEach(v => {
+        const el = document.getElementById(`subtab-${v}`);
+        const btn = document.getElementById(`subtab-btn-${v}`);
+        if (v === sub) {
+          el.classList.remove('hidden');
+          btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+      if (sub === 'erros') renderMistakesList();
+      if (sub === 'desempenho') renderQuestionsStats();
+    }
+
+    function populateDropdowns() {
+      const subjectSelects = [
+        document.getElementById('task-subject'),
+        document.getElementById('q-subject'),
+        document.getElementById('bank-subject'),
+        document.getElementById('fc-new-subject')
+      ];
+      subjectSelects.forEach(sel => {
+        sel.innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+      });
+
+      const quizSubj = document.getElementById('quiz-subject');
+      quizSubj.innerHTML = `<option value="ALL">Todas as 16 Matérias (Geral)</option>` + SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const fcFilter = document.getElementById('fc-filter-subject');
+      fcFilter.innerHTML = `<option value="ALL">Todas as Matérias (Deck Completo)</option>` + SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const daySel = document.getElementById('task-day');
+      daySel.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}">${DAYS[d]}</option>`).join('');
+      daySel.value = selectedScheduleDay;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById(id).classList.add('flex');
+      if (id === 'modal-task') document.getElementById('task-day').value = selectedScheduleDay;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).classList.remove('flex');
+    }
+
+    // ==========================================
+    // 3. MOTOR DE QUESTÕES, SIMULADOS & ERROS
+    // ==========================================
+    let activeQuiz = null;
+    let simTimerInterval = null;
+
+    function getFilteredBankQuestions() {
+      const subj = document.getElementById('quiz-subject').value;
+      const pillar = document.getElementById('quiz-pillar').value;
+      return getAllQuestions().filter(q => {
+        const matchSubj = subj === 'ALL' || q.subject === subj;
+        const matchPillar = pillar === 'ALL' || q.pillar === pillar;
+        return matchSubj && matchPillar;
+      });
+    }
+
+    function updateAvailableCount() {
+      const list = getFilteredBankQuestions();
+      document.getElementById('quiz-available-info').textContent = `${list.length} questão(ões) disponível(is) para os filtros selecionados.`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuizSession(mistakesOnly = false) {
+      let pool = [];
+      let mode = document.getElementById('quiz-mode').value;
+
+      if (mistakesOnly) {
+        const all = getAllQuestions();
+        pool = all.filter(q => (state.mistakeIds || []).includes(q.id));
+        if (pool.length === 0) {
+          showToast("Seu Caderno de Erros está vazio! Excelente trabalho.");
+          return;
+        }
+        mode = 'treino';
+        switchQuestoesSubtab('praticar');
+      } else {
+        pool = getFilteredBankQuestions();
+        if (pool.length === 0) {
+          showToast("Nenhuma questão encontrada para este filtro.");
+          return;
+        }
+      }
+
+      const qty = mistakesOnly ? pool.length : Number(document.getElementById('quiz-qty').value);
+      const selectedQuestions = shuffleArray(pool).slice(0, Math.min(qty, pool.length));
+
+      activeQuiz = {
+        mode,
+        mistakesOnly,
+        questions: selectedQuestions,
+        answers: new Array(selectedQuestions.length).fill(null),
+        currentIndex: 0,
+        elapsedSeconds: 0
+      };
+
+      document.getElementById('quiz-setup-card').classList.add('hidden');
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-runner-card').classList.remove('hidden');
+
+      clearInterval(simTimerInterval);
+      simTimerInterval = setInterval(() => {
+        if (!activeQuiz) return;
+        activeQuiz.elapsedSeconds++;
+        const m = String(Math.floor(activeQuiz.elapsedSeconds / 60)).padStart(2, '0');
+        const s = String(activeQuiz.elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('quiz-timer-badge').textContent = `⏱️ ${m}:${s}`;
+      }, 1000);
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      const userAns = activeQuiz.answers[activeQuiz.currentIndex];
+      const total = activeQuiz.questions.length;
+      const isLast = activeQuiz.currentIndex === total - 1;
+
+      document.getElementById('quiz-progress-badge').textContent = `Questão ${activeQuiz.currentIndex + 1} de ${total}`;
+      document.getElementById('quiz-mode-badge').textContent = activeQuiz.mistakesOnly ? '🩹 Revisão de Erros' : (activeQuiz.mode === 'simulado' ? 'Simulado Cronometrado' : 'Treino Livre');
+      document.getElementById('q-run-subject').textContent = q.subject;
+      document.getElementById('q-run-pillar').textContent = q.pillar;
+      document.getElementById('q-run-source').textContent = q.source || '';
+      document.getElementById('q-run-statement').textContent = q.statement;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optContainer = document.getElementById('q-run-options');
+      optContainer.innerHTML = q.options.map((opt, idx) => {
+        let cls = "w-full text-left p-3.5 rounded-xl border text-sm transition flex items-start gap-3 ";
+        if (activeQuiz.mode === 'treino' && userAns !== null) {
+          if (idx === q.correct) cls += "bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold";
+          else if (idx === userAns) cls += "bg-red-50 border-red-400 text-red-900";
+          else cls += "surface-soft bg-slate-50 border-slate-200 text-slate-500";
+        } else {
+          if (idx === userAns) cls += "bg-amber-50 border-amber-500 text-slate-900 font-semibold shadow-sm";
+          else cls += "surface bg-white border-slate-200 hover:bg-slate-50 text-slate-800";
+        }
+        return `
+          <button onclick="selectQuizOption(${idx})" class="${cls}">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${idx === userAns ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${letters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const expBox = document.getElementById('q-run-explanation');
+      if (activeQuiz.mode === 'treino' && userAns !== null) {
+        expBox.classList.remove('hidden');
+        const isCorrect = userAns === q.correct;
+        document.getElementById('q-run-feedback-title').textContent = isCorrect ? "✅ Resposta Correta! — Gabarito Comentado" : `❌ Você marcou ${letters[userAns]}, mas a correta é ${letters[q.correct]}`;
+        document.getElementById('q-run-feedback-title').className = `text-xs font-bold uppercase tracking-wider ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}`;
+        document.getElementById('q-run-explanation-text').textContent = q.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev-q').disabled = activeQuiz.currentIndex === 0;
+      document.getElementById('btn-prev-q').classList.toggle('opacity-40', activeQuiz.currentIndex === 0);
+
+      if (isLast) {
+        document.getElementById('btn-next-q').classList.add('hidden');
+        document.getElementById('btn-finish-q').classList.remove('hidden');
+      } else {
+        document.getElementById('btn-next-q').classList.remove('hidden');
+        document.getElementById('btn-finish-q').classList.add('hidden');
+      }
+    }
+
+    function selectQuizOption(idx) {
+      if (activeQuiz.mode === 'treino' && activeQuiz.answers[activeQuiz.currentIndex] !== null) return;
+      activeQuiz.answers[activeQuiz.currentIndex] = idx;
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+
+      // Atualização imediata no Caderno de Erros no modo treino
+      if (activeQuiz.mode === 'treino') {
+        if (idx !== q.correct) {
+          if (!state.mistakeIds.includes(q.id)) state.mistakeIds.push(q.id);
+        } else if (activeQuiz.mistakesOnly) {
+          state.mistakeIds = state.mistakeIds.filter(id => id !== q.id);
+          showToast("🎉 Questão dominada e removida do Caderno de Erros!");
+        }
+        saveState();
+      }
+      renderQuizQuestion();
+    }
+
+    function prevQuizQuestion() {
+      if (activeQuiz.currentIndex > 0) { activeQuiz.currentIndex--; renderQuizQuestion(); }
+    }
+
+    function nextQuizQuestion() {
+      if (activeQuiz.currentIndex < activeQuiz.questions.length - 1) { activeQuiz.currentIndex++; renderQuizQuestion(); }
+    }
+
+    function abortQuiz() {
+      if (confirm("Deseja sair sem salvar esta bateria?")) resetQuizUI();
+    }
+
+    function resetQuizUI() {
+      clearInterval(simTimerInterval);
+      activeQuiz = null;
+      document.getElementById('quiz-runner-card').classList.add('hidden');
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-setup-card').classList.remove('hidden');
+      renderAll();
+    }
+
+    function finishQuizSession() {
+      clearInterval(simTimerInterval);
+      const answeredCount = activeQuiz.answers.filter(a => a !== null).length;
+      if (answeredCount === 0) { alert("Responda pelo menos uma questão antes de finalizar."); return; }
+
+      let totalCorrect = 0;
+      const bySubject = {};
+      const letters = ['A', 'B', 'C', 'D'];
+
+      activeQuiz.questions.forEach((q, idx) => {
+        const ans = activeQuiz.answers[idx];
+        if (ans === null) return;
+        const ok = ans === q.correct;
+        if (ok) {
+          totalCorrect++;
+          if (activeQuiz.mistakesOnly) {
+            state.mistakeIds = state.mistakeIds.filter(id => id !== q.id);
+          }
+        } else {
+          if (!state.mistakeIds.includes(q.id)) state.mistakeIds.push(q.id);
+        }
+
+        if (!bySubject[q.subject]) {
+          bySubject[q.subject] = { total: 0, correct: 0, doutrina: false, juris: false, lei: false };
+        }
+        bySubject[q.subject].total++;
+        if (ok) bySubject[q.subject].correct++;
+        if (q.pillar === 'Doutrina') bySubject[q.subject].doutrina = true;
+        if (q.pillar === 'Jurisprudência') bySubject[q.subject].juris = true;
+        if (q.pillar === 'Legislação Vigente') bySubject[q.subject].lei = true;
+      });
+
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const logType = activeQuiz.mode === 'simulado' ? 'Simulado' : 'Questões';
+      Object.entries(bySubject).forEach(([subj, data]) => {
+        state.questionLogs.push({
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          date: todayStr,
+          subject: subj,
+          type: logType,
+          total: data.total,
+          correct: data.correct,
+          doutrina: data.doutrina,
+          juris: data.juris,
+          lei: data.lei,
+          notes: activeQuiz.mistakesOnly ? 'Revisão do Caderno de Erros' : `${logType} no JurisFoco`
+        });
+      });
+
+      const mins = Math.max(1, Math.round(activeQuiz.elapsedSeconds / 60));
+      registerStudyActivity(mins);
+
+      const pct = Math.round((totalCorrect / answeredCount) * 100);
+      const m = String(Math.floor(activeQuiz.elapsedSeconds / 60)).padStart(2, '0');
+      const s = String(activeQuiz.elapsedSeconds % 60).padStart(2, '0');
+
+      document.getElementById('quiz-runner-card').classList.add('hidden');
+      document.getElementById('quiz-result-card').classList.remove('hidden');
+      document.getElementById('result-score-title').textContent = `${totalCorrect} de ${answeredCount} acertos (${pct}%)`;
+      document.getElementById('result-score-sub').textContent = `Tempo: ${m}:${s} • Ofensiva atualizada e erros enviados ao Caderno de Erros!`;
+
+      const reviewEl = document.getElementById('result-review-list');
+      reviewEl.innerHTML = activeQuiz.questions.map((q, idx) => {
+        const ans = activeQuiz.answers[idx];
+        const ok = ans === q.correct;
+        return `
+          <div class="p-4 rounded-xl border ${ans === null ? 'border-slate-200 bg-slate-50' : ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold txt-main text-slate-900">${idx + 1}. ${q.subject} (${q.pillar})</span>
+              <span class="text-xs font-bold ${ans === null ? 'text-slate-500' : ok ? 'text-emerald-600' : 'text-rose-600'}">
+                ${ans === null ? 'Não respondida' : ok ? '✅ Acertou' : `❌ Marcou ${letters[ans]} (Correta: ${letters[q.correct]})`}
+              </span>
+            </div>
+            <p class="text-sm txt-main text-slate-800 font-medium">${q.statement}</p>
+            <p class="text-xs surface-soft text-slate-700 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong>Gabarito (${letters[q.correct]}):</strong> ${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+
+      renderAll();
+      showToast(`Salvo: ${totalCorrect}/${answeredCount} (${pct}%) • 🔥 Ofensiva: ${state.streak}d`);
+    }
+
+    function renderMistakesList() {
+      const all = getAllQuestions();
+      const mistakes = all.filter(q => (state.mistakeIds || []).includes(q.id));
+      const container = document.getElementById('mistakes-list');
+      const btn = document.getElementById('btn-train-mistakes');
+      btn.disabled = mistakes.length === 0;
+      btn.classList.toggle('opacity-40', mistakes.length === 0);
+
+      if (mistakes.length === 0) {
+        container.innerHTML = `<div class="surface bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm txt-sub text-slate-500">🎉 Nenhuma questão pendente no seu Caderno de Erros!</div>`;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = mistakes.map(q => `
+        <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-md">${q.subject}</span>
+              <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${q.pillar}</span>
+            </div>
+            <button onclick="removeMistake('${q.id}')" class="text-xs font-semibold text-emerald-600 hover:underline">✓ Marcar dominada</button>
+          </div>
+          <p class="text-sm font-medium txt-main text-slate-900">${q.statement}</p>
+          <p class="text-xs txt-sub text-slate-600"><strong>Gabarito (${letters[q.correct]}):</strong> ${q.explanation}</p>
+        </div>
+      `).join('');
+    }
+
+    function removeMistake(id) {
+      state.mistakeIds = state.mistakeIds.filter(x => x !== id);
+      saveState();
+      renderMistakesList();
+      renderAll();
+      showToast("Questão removida do Caderno de Erros.");
+    }
+
+    function saveCustomBankQuestion(e) {
+      e.preventDefault();
+      const newQ = {
+        id: "custom_" + Date.now(),
+        subject: document.getElementById('bank-subject').value,
+        pillar: document.getElementById('bank-pillar').value,
+        source: document.getElementById('bank-source').value.trim() || "Questão Própria",
+        statement: document.getElementById('bank-statement').value.trim(),
+        options: [
+          document.getElementById('bank-opt-0').value.trim(),
+          document.getElementById('bank-opt-1').value.trim(),
+          document.getElementById('bank-opt-2').value.trim(),
+          document.getElementById('bank-opt-3').value.trim()
+        ],
+        correct: Number(document.getElementById('bank-correct').value),
+        explanation: document.getElementById('bank-explanation').value.trim()
+      };
+      state.customQuestions.push(newQ);
+      saveState();
+      closeModal('modal-add-bank');
+      e.target.reset();
+      renderAll();
+      showToast("Questão adicionada ao banco do site!");
+    }
+
+    // ==========================================
+    // 4. FLASHCARDS JURÍDICOS
+    // ==========================================
+    let fcDeck = [];
+    let fcIndex = 0;
+
+    function resetFlashcardDeck() {
+      const subj = document.getElementById('fc-filter-subject').value;
+      const all = getAllFlashcards();
+      fcDeck = subj === 'ALL' ? [...all] : all.filter(c => c.subject === subj);
+      fcIndex = 0;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (fcDeck.length === 0) {
+        document.getElementById('fc-counter').textContent = "0 cards";
+        document.getElementById('fc-front-text').textContent = "Nenhum flashcard nesta matéria ainda. Crie o primeiro acima!";
+        document.getElementById('fc-back-text').textContent = "—";
+        return;
+      }
+      const card = fcDeck[fcIndex];
+      document.getElementById('fc-counter').textContent = `Card ${fcIndex + 1} de ${fcDeck.length}`;
+      document.getElementById('fc-front-subject').textContent = card.subject;
+      document.getElementById('fc-front-pillar').textContent = card.pillar;
+      document.getElementById('fc-front-text').textContent = card.front;
+      document.getElementById('fc-back-subject').textContent = card.subject;
+      document.getElementById('fc-back-text').textContent = card.back;
+    }
+
+    function flipFlashcard() {
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+    }
+
+    function nextFlashcard() {
+      if (fcDeck.length === 0) return;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      setTimeout(renderFlashcard, 120);
+    }
+
+    function prevFlashcard() {
+      if (fcDeck.length === 0) return;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      setTimeout(renderFlashcard, 120);
+    }
+
+    function shuffleFlashcards() {
+      fcDeck = shuffleArray(fcDeck);
+      fcIndex = 0;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+      showToast("Flashcards embaralhados!");
+    }
+
+    function saveCustomFlashcard(e) {
+      e.preventDefault();
+      state.customFlashcards.push({
+        id: "fc_custom_" + Date.now(),
+        subject: document.getElementById('fc-new-subject').value,
+        pillar: document.getElementById('fc-new-pillar').value,
+        front: document.getElementById('fc-new-front').value.trim(),
+        back: document.getElementById('fc-new-back').value.trim()
+      });
+      saveState();
+      closeModal('modal-flashcard');
+      e.target.reset();
+      resetFlashcardDeck();
+      showToast("Flashcard criado e salvo!");
+    }
+
+    // ==========================================
+    // 5. RENDERIZAÇÃO DAS TELAS GERAIS
+    // ==========================================
+    function renderAll() {
+      renderDashboard();
+      renderSchedule();
+      renderQuestionsStats();
+      renderSubjectsHub();
+      renderReminders();
+      updateAvailableCount();
+    }
+
+    function getTripeBadges(item) {
+      let html = '';
+      if (item.doutrina) html += `<span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md text-[11px] font-medium">📖 Doutrina</span>`;
+      if (item.juris) html += `<span class="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md text-[11px] font-medium">⚖️ Jurisprudência</span>`;
+      if (item.lei) html += `<span class="px-2 py-0.5 bg-amber-50 text-amber-700 rounded-md text-[11px] font-medium">📜 Lei Seca</span>`;
+      return html;
+    }
+
+    function renderDashboard() {
+      const now = new Date();
+      const todayIdx = now.getDay();
+      document.getElementById('today-day-name').textContent = DAYS[todayIdx];
+      document.getElementById('today-date-label').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      const totalQ = state.questionLogs.reduce((acc, l) => acc + Number(l.total), 0);
+      const totalCorrect = state.questionLogs.reduce((acc, l) => acc + Number(l.correct), 0);
+      const accuracy = totalQ > 0 ? Math.round((totalCorrect / totalQ) * 100) : 0;
+      const simulados = state.questionLogs.filter(l => l.type === 'Simulado').length;
+      const mistakesCount = (state.mistakeIds || []).length;
+
+      document.getElementById('stat-total-q').textContent = totalQ;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}% de acerto geral`;
+      document.getElementById('stat-simulados').textContent = `${simulados} simulado(s)`;
+      document.getElementById('stat-streak').textContent = `🔥 ${state.streak || 0}d`;
+      document.getElementById('stat-minutes').textContent = `${state.studyMinutes || 0} min focados`;
+      document.getElementById('stat-mistakes').textContent = mistakesCount;
+
+      document.getElementById('sidebar-streak').textContent = `🔥 ${state.streak || 0} dias`;
+      document.getElementById('mobile-streak-label').textContent = `🔥 ${state.streak || 0} dias seguidos`;
+      document.getElementById('sidebar-mistakes').textContent = `${mistakesCount} pendentes`;
+      document.getElementById('erros-tab-count').textContent = mistakesCount;
+
+      const todayTasks = state.schedule.filter(t => t.day === todayIdx).sort((a, b) => a.time.localeCompare(b.time));
+      const doneToday = todayTasks.filter(t => t.done).length;
+      document.getElementById('stat-today-tasks').textContent = `${doneToday}/${todayTasks.length}`;
+
+      const listEl = document.getElementById('today-tasks-list');
+      if (todayTasks.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 txt-sub text-slate-400 text-sm">Nenhuma meta agendada para hoje. Adicione no cronograma!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = todayTasks.map(t => `
+        <div class="surface-soft flex items-start gap-3 p-3.5 rounded-xl border ${t.done ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} transition">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="mt-1 w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${t.time}</span>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${t.type}</span>
+              <h4 class="font-bold text-sm txt-main text-slate-900 ${t.done ? 'line-through' : ''}">${t.subject}</h4>
+            </div>
+            <p class="text-xs txt-sub text-slate-600 mt-1">${t.goal}</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">${getTripeBadges(t)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSchedule() {
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+      const tabsEl = document.getElementById('week-day-tabs');
+      tabsEl.innerHTML = orderedDays.map(d => {
+        const active = d === selectedScheduleDay;
+        const count = state.schedule.filter(t => t.day === d).length;
+        return `
+          <button onclick="selectScheduleDay(${d})" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 ${active ? 'bg-slate-900 text-white shadow' : 'surface bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+            ${DAYS[d].split('-')[0]}
+            <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-amber-500 text-slate-900' : 'bg-slate-100 text-slate-600'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('selected-day-title').textContent = DAYS[selectedScheduleDay];
+      const dayTasks = state.schedule.filter(t => t.day === selectedScheduleDay).sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById('selected-day-count').textContent = `${dayTasks.length} atividade(s)`;
+
+      const listEl = document.getElementById('schedule-day-list');
+      if (dayTasks.length === 0) {
+        listEl.innerHTML = `<p class="text-center py-8 txt-sub text-slate-400 text-sm">Dia livre! Clique em "+ Nova Tarefa" para agendar questões ou revisões.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = dayTasks.map(t => `
+        <div class="surface-soft flex items-start justify-between gap-3 p-4 rounded-xl border border-slate-200 ${t.done ? 'bg-slate-50 opacity-75' : 'bg-white'}">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="mt-1 w-5 h-5 accent-amber-500 cursor-pointer" />
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded">${t.time}</span>
+                <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${t.type}</span>
+                <h4 class="font-bold txt-main text-slate-900 text-sm ${t.done ? 'line-through' : ''}">${t.subject}</h4>
+              </div>
+              <p class="text-xs txt-sub text-slate-600 mt-1">${t.goal}</p>
+              <div class="flex flex-wrap gap-1.5 mt-2">${getTripeBadges(t)}</div>
+            </div>
+          </div>
+          <button onclick="deleteTask(${t.id})" title="Excluir" class="text-slate-400 hover:text-red-500 text-sm px-2 py-1">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function renderQuestionsStats() {
+      // Estatísticas por Pilar do Tripé
+      const pillars = [
+        { key: 'doutrina', label: '📖 Doutrina', color: 'text-blue-600' },
+        { key: 'juris', label: '⚖️ Jurisprudência', color: 'text-purple-600' },
+        { key: 'lei', label: '📜 Legislação Vigente', color: 'text-amber-600' }
+      ];
+      document.getElementById('pillar-stats-cards').innerHTML = pillars.map(p => {
+        const logs = state.questionLogs.filter(l => l[p.key]);
+        const tot = logs.reduce((a, b) => a + Number(b.total), 0);
+        const cor = logs.reduce((a, b) => a + Number(b.correct), 0);
+        const pct = tot > 0 ? Math.round((cor / tot) * 100) : 0;
+        return `
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold ${p.color}">${p.label}</p>
+            <p class="text-2xl font-extrabold txt-main text-slate-900 mt-1">${tot > 0 ? pct + '%' : '—'}</p>
+            <p class="text-xs txt-sub text-slate-500 mt-0.5">${cor}/${tot} questões com este enfoque</p>
+          </div>
+        `;
+      }).join('');
+
+      const statsGrid = document.getElementById('subject-stats-grid');
+      statsGrid.innerHTML = SUBJECTS.map(subj => {
+        const logs = state.questionLogs.filter(l => l.subject === subj);
+        const total = logs.reduce((a, b) => a + Number(b.total), 0);
+        const correct = logs.reduce((a, b) => a + Number(b.correct), 0);
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        const barColor = pct >= 75 ? 'bg-emerald-500' : pct >= 55 ? 'bg-amber-500' : total === 0 ? 'bg-slate-200' : 'bg-red-500';
+
+        return `
+          <div class="surface-soft p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <h4 class="text-xs font-bold txt-main text-slate-800 leading-snug">${subj}</h4>
+              <span class="text-xs font-bold ${total > 0 ? 'txt-main text-slate-900' : 'text-slate-400'}">${total > 0 ? pct + '%' : '—'}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} transition-all" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[11px] txt-sub text-slate-500 mt-1.5">${correct} acertos de ${total} questões</p>
+          </div>
+        `;
+      }).join('');
+
+      const histEl = document.getElementById('question-history-list');
+      if (state.questionLogs.length === 0) {
+        histEl.innerHTML = `<p class="text-center py-6 txt-sub text-slate-400 text-sm">Você ainda não concluiu simulados nem lançou questões.</p>`;
+        return;
+      }
+
+      const sorted = [...state.questionLogs].reverse();
+      histEl.innerHTML = sorted.map(l => {
+        const pct = Math.round((l.correct / l.total) * 100);
+        return `
+          <div class="surface-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-xl border border-slate-200 bg-white">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${l.type === 'Simulado' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-700'}">${l.type}</span>
+                <span class="font-bold text-sm txt-main text-slate-900">${l.subject}</span>
+                <span class="text-xs text-slate-400">${l.date}</span>
+              </div>
+              ${l.notes ? `<p class="text-xs txt-sub text-slate-600 mt-1">📌 ${l.notes}</p>` : ''}
+              <div class="flex flex-wrap gap-1.5 mt-1.5">${getTripeBadges(l)}</div>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center">
+              <div class="text-right">
+                <p class="text-sm font-bold txt-main text-slate-900">${l.correct}/${l.total} (${pct}%)</p>
+              </div>
+              <button onclick="deleteQuestionLog(${l.id})" class="text-slate-400 hover:text-red-500 text-sm">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSubjectsHub() {
+      const hub = document.getElementById('subjects-hub-grid');
+      const allQs = getAllQuestions();
+      hub.innerHTML = SUBJECTS.map(subj => {
+        const tasks = state.schedule.filter(t => t.subject === subj);
+        const logs = state.questionLogs.filter(l => l.subject === subj);
+        const bankCount = allQs.filter(q => q.subject === subj).length;
+        const hasD = tasks.some(t => t.doutrina) || logs.some(l => l.doutrina);
+        const hasJ = tasks.some(t => t.juris) || logs.some(l => l.juris);
+        const hasL = tasks.some(t => t.lei) || logs.some(l => l.lei);
+        const qCount = logs.reduce((a, b) => a + Number(b.total), 0);
+
+        return `
+          <div class="surface bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <h4 class="font-bold txt-main text-slate-900 text-sm">${subj}</h4>
+                <button onclick="quickPracticeSubject('${subj}')" class="text-[11px] font-bold px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg shrink-0">Treinar (${bankCount})</button>
+              </div>
+              <p class="text-xs txt-sub text-slate-500 mt-1">${tasks.length} bloco(s) na semana • ${qCount} resolvidas</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+              <span class="px-2 py-1 rounded text-[11px] font-medium ${hasD ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-400'}">📖 Doutrina</span>
+              <span class="px-2 py-1 rounded text-[11px] font-medium ${hasJ ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-400'}">⚖️ Jurisprudência</span>
+              <span class="px-2 py-1 rounded text-[11px] font-medium ${hasL ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-400'}">📜 Lei Seca</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickPracticeSubject(subj) {
+      switchTab('questoes');
+      switchQuestoesSubtab('praticar');
+      resetQuizUI();
+      document.getElementById('quiz-subject').value = subj;
+      document.getElementById('quiz-pillar').value = 'ALL';
+      updateAvailableCount();
+    }
+
+    function renderReminders() {
+      const statusEl = document.getElementById('notif-status-text');
+      if (!("Notification" in window)) {
+        statusEl.textContent = "Seu navegador não suporta notificações nativas, mas os alertas internos e sonoros funcionam normalmente.";
+      } else if (Notification.permission === "granted") {
+        statusEl.innerHTML = `<span class="text-emerald-600 font-semibold">✅ Notificações ativadas!</span> Você receberá alertas nos horários agendados.`;
+      } else if (Notification.permission === "denied") {
+        statusEl.innerHTML = `<span class="text-red-500 font-semibold">❌ Notificações bloqueadas.</span> Libere nas configurações do navegador.`;
+      } else {
+        statusEl.textContent = "Permissão pendente. Clique em 'Permitir Notificações' para ativar os lembretes.";
+      }
+
+      const listEl = document.getElementById('custom-reminders-list');
+      if (state.reminders.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">Nenhum lembrete fixo cadastrado.</p>`;
+        return;
+      }
+      listEl.innerHTML = state.reminders.sort((a, b) => a.time.localeCompare(b.time)).map(r => `
+        <div class="surface-soft flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-xs bg-slate-900 text-white px-2 py-0.5 rounded">${r.time}</span>
+            <span class="txt-main text-slate-800">${r.text}</span>
+          </div>
+          <button onclick="deleteReminder(${r.id})" class="text-slate-400 hover:text-red-500 text-xs">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 6. AÇÕES DE CRONOGRAMA & LOGS
+    // ==========================================
+    function selectScheduleDay(day) { selectedScheduleDay = day; renderSchedule(); }
+
+    function toggleTask(id) {
+      const t = state.schedule.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        if (t.done) registerStudyActivity(0);
+        else saveState();
+        renderAll();
+      }
+    }
+
+    function deleteTask(id) {
+      state.schedule = state.schedule.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast("Tarefa removida do cronograma.");
+    }
+
+    function saveNewTask(e) {
+      e.preventDefault();
+      const newTask = {
+        id: Date.now(),
+        day: Number(document.getElementById('task-day').value),
+        time: document.getElementById('task-time').value,
+        subject: document.getElementById('task-subject').value,
+        type: document.getElementById('task-type').value,
+        goal: document.getElementById('task-goal').value,
+        doutrina: document.getElementById('task-doutrina').checked,
+        juris: document.getElementById('task-juris').checked,
+        lei: document.getElementById('task-lei').checked,
+        done: false
+      };
+      state.schedule.push(newTask);
+      selectedScheduleDay = newTask.day;
+      saveState();
+      closeModal('modal-task');
+      e.target.reset();
+      renderAll();
+      showToast("Nova meta adicionada ao cronograma!");
+    }
+
+    function saveQuestionLog(e) {
+      e.preventDefault();
+      const total = Number(document.getElementById('q-total').value);
+      const correct = Number(document.getElementById('q-correct').value);
+      if (correct > total) { alert("O número de acertos não pode ser maior que o de questões resolvidas."); return; }
+      const log = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('pt-BR'),
+        subject: document.getElementById('q-subject').value,
+        type: document.getElementById('q-type').value,
+        total,
+        correct,
+        doutrina: document.getElementById('q-doutrina').checked,
+        juris: document.getElementById('q-juris').checked,
+        lei: document.getElementById('q-lei').checked,
+        notes: document.getElementById('q-notes').value.trim()
+      };
+      state.questionLogs.push(log);
+      registerStudyActivity(0);
+      closeModal('modal-question');
+      e.target.reset();
+      renderAll();
+      showToast(`Registrado: ${correct}/${total} em ${log.subject}!`);
+    }
+
+    function deleteQuestionLog(id) {
+      state.questionLogs = state.questionLogs.filter(l => l.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function addCustomReminder(e) {
+      e.preventDefault();
+      state.reminders.push({
+        id: Date.now(),
+        time: document.getElementById('rem-time').value,
+        text: document.getElementById('rem-text').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      renderReminders();
+      showToast("Lembrete diário salvo!");
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      saveState();
+      renderReminders();
+    }
+
+    // ==========================================
+    // 7. TIMER POMODORO & SOM
+    // ==========================================
+    let timerSeconds = 50 * 60;
+    let timerInterval = null;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function changeTimerMode() {
+      pauseTimer();
+      timerSeconds = Number(document.getElementById('timer-mode').value) * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-status').textContent = "Tempo ajustado. Pronto para iniciar.";
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      document.getElementById('timer-status').textContent = "Foco total! Bons estudos.";
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          pauseTimer();
+          playBeep();
+          const mins = Number(document.getElementById('timer-mode').value);
+          registerStudyActivity(mins);
+          renderDashboard();
+          sendSystemNotification("⏱️ Tempo Concluído!", `Você completou ${mins} min de foco! Faça uma pausa ou resolva um simulado.`);
+          document.getElementById('timer-status').textContent = "Bloco finalizado! 🎉";
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-status').textContent = "Timer pausado.";
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = Number(document.getElementById('timer-mode').value) * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-status').textContent = "Pronto para iniciar seus estudos.";
+    }
+
+    // ==========================================
+    // 8. NOTIFICAÇÕES & BACKUP
+    // ==========================================
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = "bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border-l-4 border-amber-500 pointer-events-auto";
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 4000);
+    }
+
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("Alertas internos ativados (navegador sem push nativo).");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        renderReminders();
+        if (perm === "granted") {
+          sendSystemNotification("⚖️ JurisFoco 2.0 Ativado", "Você receberá lembretes nos horários das suas matérias!");
+        } else {
+          showToast("Permissão não concedida. Usando alertas internos.");
+        }
+      });
+    }
+
+    function sendSystemNotification(title, body) {
+      playBeep();
+      showToast(`${title} — ${body}`);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    function testNotification() {
+      sendSystemNotification("🔔 Lembrete de Estudo Jurídico", "Hora de revisar Doutrina, Jurisprudência e Lei Seca!");
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      const day = now.getDay();
+      const key = `${day}-${hhmm}`;
+      if (state.lastNotifiedMinute === key) return;
+
+      const matchingTasks = state.schedule.filter(t => t.day === day && t.time === hhmm && !t.done);
+      const matchingReminders = state.reminders.filter(r => r.time === hhmm);
+
+      if (matchingTasks.length > 0 || matchingReminders.length > 0) {
+        state.lastNotifiedMinute = key;
+        saveState();
+        matchingTasks.forEach(t => sendSystemNotification(`📚 Hora de ${t.subject}`, `${t.type}: ${t.goal}`));
+        matchingReminders.forEach(r => sendSystemNotification("⏰ Lembrete JurisFoco", r.text));
+      }
+    }, 20000);
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jurisfoco-v2-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.schedule && parsed.questionLogs) {
+            state = { ...createDefaultState(), ...parsed };
+            saveState();
+            applyTheme();
+            renderAll();
+            resetFlashcardDeck();
+            showToast("Backup restaurado com sucesso!");
+          }
+        } catch {
+          alert("Arquivo inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefault() {
+      if (confirm("Deseja restaurar o cronograma padrão? Seus registros atuais serão apagados.")) {
+        state = createDefaultState();
+        saveState();
+        applyTheme();
+        renderAll();
+        resetFlashcardDeck();
+        showToast("Sistema restaurado para o padrão v2.0.");
+      }
+    }
+
+    // Inicializar
+    applyTheme();
+    populateDropdowns();
+    updateTimerDisplay();
+    resetFlashcardDeck();
+    renderAll();
+  </script>
 </body>
 </html>
+
+Dica para aproveitar o máximo da v2.0:
+
+  - Use a aba 🃏 Cards nos intervalos da faculdade ou no transporte para revisar
+    artigos de lei e súmulas em segundos.
+  - Todo sábado, faça o Simulado Cronometrado completo com as 16 matérias e, no
+    domingo, limpe seu 🩹 Caderno de Erros antes de começar a nova semana!
